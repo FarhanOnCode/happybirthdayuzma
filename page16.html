@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Future Dreams Board</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="global.css?v=2">
+    <style>
+        .dream-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 141, 161, 0.3);
+            transform-style: preserve-3d;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+        .dream-card:hover {
+            border-color: rgba(255, 107, 158, 0.4);
+            box-shadow: 0 15px 35px rgba(255, 107, 158, 0.2);
+        }
+        .dream-modal {
+            background: rgba(255, 245, 247, 0.95);
+            backdrop-filter: blur(20px);
+        }
+        .checkbox-container input:checked + label {
+            text-decoration: line-through;
+            color: #ff6b9e;
+        }
+    </style>
+</head>
+<body class="overflow-hidden flex flex-col justify-center items-center min-h-screen p-4 text-[#4a1525]" style="background: radial-gradient(circle, rgba(255,141,161,0.15) 0%, rgba(255,245,247,1) 80%);">
+    <!-- Magic Cursor -->
+    <div id="magic-cursor" class="magic-cursor"></div>
+    <div id="magic-cursor-follower" class="magic-cursor-follower"></div>
+    <div id="transition-overlay" class="fixed inset-0 bg-[#fff5f7] z-[9999] pointer-events-none opacity-0"></div>
+
+    <main id="content" class="w-full flex flex-col items-center">
+        <h1 class="text-3xl md:text-5xl cinzel text-pink-600 font-bold mb-2 tracking-widest text-center drop-shadow-sm">Our Future Dreams</h1>
+        <p class="text-sm playfair text-pink-600/80 mb-12 italic text-center font-semibold">Interactive dream board. Click a card to read or manifest our goals together...</p>
+
+        <!-- 3D Parallax Board Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 w-full max-w-4xl px-4" id="board-grid">
+            <!-- Card 1: Future Trips -->
+            <div class="dream-card p-8 rounded-3xl flex flex-col items-center text-center floating" style="animation-delay: 0s; animation-duration: 6s;" onclick="openDreams('trips')">
+                <div class="w-16 h-16 rounded-full bg-pink-500/10 border border-pink-500/30 flex items-center justify-center text-pink-500 text-3xl mb-6"><i class="fas fa-plane-departure"></i></div>
+                <h3 class="cinzel text-xl font-bold mb-3 text-pink-700">Future Trips</h3>
+                <p class="text-pink-900/60 text-sm playfair italic">Santorini sunsets, Paris walks, and counting stars in foreign skies...</p>
+            </div>
+
+            <!-- Card 2: Future Dates -->
+            <div class="dream-card p-8 rounded-3xl flex flex-col items-center text-center floating" style="animation-delay: 1.5s; animation-duration: 7s;" onclick="openDreams('dates')">
+                <div class="w-16 h-16 rounded-full bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-500 text-3xl mb-6"><i class="fas fa-utensils"></i></div>
+                <h3 class="cinzel text-xl font-bold mb-3 text-pink-700">Future Dates</h3>
+                <p class="text-pink-900/60 text-sm playfair italic">Candlelit rooftop dinners, arcade gaming nights, and cozy movie sessions...</p>
+            </div>
+
+            <!-- Card 3: Future Goals -->
+            <div class="dream-card p-8 rounded-3xl flex flex-col items-center text-center floating" style="animation-delay: 0.8s; animation-duration: 5.5s;" onclick="openDreams('goals')">
+                <div class="w-16 h-16 rounded-full bg-yellow-500/10 border border-yellow-500/30 flex items-center justify-center text-yellow-500 text-3xl mb-6"><i class="fas fa-home"></i></div>
+                <h3 class="cinzel text-xl font-bold mb-3 text-pink-700">Future Goals</h3>
+                <p class="text-pink-900/60 text-sm playfair italic">Building our sweet home, supporting each other, and conquering dreams...</p>
+            </div>
+
+            <!-- Card 4: Future Memories -->
+            <div class="dream-card p-8 rounded-3xl flex flex-col items-center text-center floating" style="animation-delay: 2.2s; animation-duration: 6.5s;" onclick="openDreams('memories')">
+                <div class="w-16 h-16 rounded-full bg-pink-400/10 border border-pink-400/30 flex items-center justify-center text-pink-400 text-3xl mb-6"><i class="fas fa-camera-retro"></i></div>
+                <h3 class="cinzel text-xl font-bold mb-3 text-pink-700">Future Memories</h3>
+                <p class="text-pink-900/60 text-sm playfair italic">Adopting a cute puppy, messy kitchen baking sessions, and growing old...</p>
+            </div>
+        </div>
+
+        <!-- Dream List Expanded Modal -->
+        <div id="dream-modal" class="dream-modal fixed inset-0 z-[1000] flex items-center justify-center hidden opacity-0 transition-opacity duration-500">
+            <div class="relative z-10 w-96 p-8 bg-gradient-to-br from-[#fff0f3] to-[#ffe5ec] rounded-3xl border border-pink-400/30 max-w-md transform scale-50 transition-transform duration-500 shadow-lg">
+                <h3 class="cinzel text-2xl text-pink-600 font-bold mb-6 text-center" id="modal-title">Future Trips</h3>
+                
+                <div class="space-y-4 mb-8 text-left" id="modal-list">
+                    <!-- Dynamic -->
+                </div>
+
+                <div class="flex justify-center">
+                    <button class="px-8 py-3 bg-pink-500 hover:bg-pink-400 text-white font-bold rounded-full transition-all pointer-cursor shadow-md" onclick="closeDreams()">Save Manifestations</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="fixed bottom-8 right-8 z-50">
+            <a href="page17.html" id="next-btn" class="group flex items-center gap-3 bg-pink-100/50 backdrop-blur-md px-6 py-3 rounded-full border border-pink-300/30 hover:bg-pink-200 transition-all pointer-cursor">
+                <span class="text-pink-600 font-medium tracking-wider">Night Sky</span>
+                <i class="fas fa-arrow-right text-pink-600 group-hover:translate-x-1 transition-transform"></i>
+            </a>
+        </div>
+    </main>
+
+    <!-- Global Scripts -->
+    <script src="global.js?v=2"></script>
+    <script>
+        const dreamsData = {
+            trips: {
+                title: "Future Trips",
+                items: [
+                    "Watch sunset in Santorini, Greece",
+                    "Walk under cherry blossoms in Japan",
+                    "Take a cozy romantic cabin trip in Switzerland",
+                    "Walk hand-in-hand near Eiffel Tower, Paris"
+                ]
+            },
+            dates: {
+                title: "Future Dates",
+                items: [
+                    "Candlelit rooftop dinner overlooking city lights",
+                    "An all-night arcade gaming competition",
+                    "Cooking a complex gourmet dinner together",
+                    "Midnight drives to grab favorite ice cream"
+                ]
+            },
+            goals: {
+                title: "Future Goals",
+                items: [
+                    "Buy a cozy sweet home with large windows",
+                    "Build a joint bookshelves collection",
+                    "Support each other's dream careers",
+                    "Adopt a fluffy pet dog or cat"
+                ]
+            },
+            memories: {
+                title: "Future Memories",
+                items: [
+                    "Messy flour fights while baking cookies",
+                    "Recreating our very first photo 10 years later",
+                    "Laughing together on lazy Sunday mornings",
+                    "Growing old and loving each other more every day"
+                ]
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Parallax movement on cursor
+            document.addEventListener('mousemove', (e) => {
+                const x = (e.clientX - window.innerWidth / 2) * 0.03;
+                const y = (e.clientY - window.innerHeight / 2) * 0.03;
+                gsap.to('#board-grid', { x: x, y: y, duration: 1 });
+            });
+        });
+
+        function openDreams(category) {
+            const data = dreamsData[category];
+            if (!data) return;
+
+            document.getElementById('modal-title').innerText = data.title;
+            const listContainer = document.getElementById('modal-list');
+            listContainer.innerHTML = '';
+
+            data.items.forEach((item, idx) => {
+                const uniqueId = `dream-${category}-${idx}`;
+                // Retrieve check state from localStorage if wanted
+                const isChecked = localStorage.getItem(uniqueId) === 'true';
+
+                const div = document.createElement('div');
+                div.className = 'flex items-center gap-3 checkbox-container';
+                div.innerHTML = `
+                    <input type="checkbox" id="${uniqueId}" ${isChecked ? 'checked' : ''} class="w-5 h-5 accent-pink-500 rounded border-pink-300/30 bg-white pointer-cursor" onchange="toggleDreamState('${uniqueId}')">
+                    <label for="${uniqueId}" class="text-pink-950 font-medium playfair pointer-cursor">${item}</label>
+                `;
+                listContainer.appendChild(div);
+            });
+
+            const modal = document.getElementById('dream-modal');
+            modal.classList.remove('hidden');
+            gsap.to(modal, { opacity: 1, duration: 0.4 });
+            gsap.to(modal.querySelector('.relative'), { scale: 1, duration: 0.6, ease: "back.out(1.5)" });
+        }
+
+        function toggleDreamState(id) {
+            const isChecked = document.getElementById(id).checked;
+            localStorage.setItem(id, isChecked);
+            
+            if (isChecked) {
+                // Flash single star burst
+                createDreamSparkle();
+            }
+        }
+
+        function closeDreams() {
+            const modal = document.getElementById('dream-modal');
+            gsap.to(modal.querySelector('.relative'), { scale: 0.5, duration: 0.4, ease: "back.in(1.5)" });
+            gsap.to(modal, { 
+                opacity: 0, 
+                duration: 0.4, 
+                onComplete: () => {
+                    modal.classList.add('hidden');
+                } 
+            });
+        }
+
+        function createDreamSparkle() {
+            for(let i=0; i<10; i++) {
+                const p = document.createElement('div');
+                p.className = 'fixed text-yellow-500 pointer-events-none z-[1050] text-xl';
+                p.innerHTML = '<i class="fas fa-star"></i>';
+                p.style.left = (window.innerWidth / 2 + (Math.random() * 200 - 100)) + 'px';
+                p.style.top = (window.innerHeight / 2 + (Math.random() * 200 - 100)) + 'px';
+                document.body.appendChild(p);
+
+                gsap.to(p, {
+                    x: "+=" + (Math.random() * 100 - 50),
+                    y: "-=" + (Math.random() * 100),
+                    opacity: 0,
+                    scale: 1.5,
+                    duration: 1 + Math.random(),
+                    onComplete: () => p.remove()
+                });
+            }
+        }
+    </script>
+</body>
+</html>

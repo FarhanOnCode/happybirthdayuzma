@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catch The Hearts</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="global.css?v=2">
+    <style>
+        .arcade-screen {
+            position: relative;
+            width: 100%;
+            height: 70vh;
+            max-width: 800px;
+            background: radial-gradient(circle at center, #fff5f7 0%, #ffe3e8 100%);
+            border: 3px solid rgba(255, 107, 158, 0.3);
+            box-shadow: 0 10px 30px rgba(255, 107, 158, 0.15), inset 0 0 50px rgba(255,255,255,0.6);
+            border-radius: 24px;
+            overflow: hidden;
+        }
+        .arcade-heart {
+            position: absolute;
+            font-size: 2.5rem;
+            cursor: pointer;
+            user-select: none;
+            filter: drop-shadow(0 5px 15px rgba(255, 107, 158, 0.4));
+            transition: transform 0.1s;
+        }
+        .arcade-heart:active {
+            transform: scale(0.8);
+        }
+        .text-bubble {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 107, 158, 0.4);
+            padding: 8px 16px;
+            border-radius: 20px;
+            color: #4a1525;
+            font-family: 'Playfair Display', serif;
+            font-size: 0.9rem;
+            pointer-events: none;
+            white-space: nowrap;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+    </style>
+</head>
+<body class="overflow-hidden flex flex-col justify-center items-center min-h-screen p-4 text-[#4a1525]" style="background: radial-gradient(circle, rgba(255,141,161,0.15) 0%, rgba(255,245,247,1) 80%);">
+    <!-- Magic Cursor -->
+    <div id="magic-cursor" class="magic-cursor"></div>
+    <div id="magic-cursor-follower" class="magic-cursor-follower"></div>
+    <div id="transition-overlay" class="fixed inset-0 bg-[#fff5f7] z-[9999] pointer-events-none opacity-0"></div>
+
+    <main id="content" class="w-full flex flex-col items-center">
+        <h1 class="text-3xl md:text-5xl cinzel text-pink-600 font-bold mb-2 tracking-widest text-center drop-shadow-sm">Heart Pop Arcade</h1>
+        <p class="text-sm playfair text-pink-600/80 mb-6 italic text-center font-semibold">Tap or click the falling hearts to capture them and reveal sweet secrets!</p>
+
+        <!-- Score panel -->
+        <div class="mb-4 flex gap-8 text-lg cinzel text-pink-600 font-bold">
+            <div>Popped: <span id="score-val">0</span> / 15</div>
+        </div>
+
+        <!-- Arcade Screen -->
+        <div class="arcade-screen" id="screen">
+            <!-- Hearts will be spawned here dynamically -->
+        </div>
+
+        <div class="fixed bottom-8 right-8 z-50">
+            <a href="page11.html" id="next-btn" class="hidden group flex items-center gap-3 bg-pink-100/50 backdrop-blur-md px-6 py-3 rounded-full border border-pink-300/30 hover:bg-pink-200 transition-all pointer-cursor text-pink-600">
+                <span class="font-medium tracking-wider">Spin The Wheel</span>
+                <i class="fas fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+            </a>
+        </div>
+    </main>
+
+    <!-- Global Scripts -->
+    <script src="global.js?v=2"></script>
+    <script>
+        let score = 0;
+        let gameActive = true;
+        let spawnInterval = 900;
+        let spawnTimer;
+        let animationFrameId;
+        const activeHearts = [];
+
+        const screen = document.getElementById('screen');
+        const scoreVal = document.getElementById('score-val');
+
+        const compliments = [
+            "Your smile lights up my world! <i class='fas fa-star text-yellow-400'></i>",
+            "You are poetry in human form. <i class='fas fa-book-open text-purple-400'></i>",
+            "In a galaxy of stars, you shine the brightest. <i class='fas fa-meteor text-pink-400'></i>",
+            "My favorite place is in your arms. <i class='fas fa-heart text-red-500'></i>",
+            "You make my heart skip a beat. <i class='fas fa-heartbeat text-red-500'></i>",
+            "Simply beautiful, inside and out. <i class='fas fa-leaf text-green-400'></i>",
+            "Every day with you is a blessing. <i class='fas fa-cloud text-blue-300'></i>",
+            "I love your laugh! <i class='fas fa-smile-beam text-yellow-500'></i>",
+            "You are my absolute favorite person. <i class='fas fa-hand-holding-heart text-pink-500'></i>",
+            "Forever is a short time with you. <i class='fas fa-hourglass-half text-amber-500'></i>",
+            "You are my peace. <i class='fas fa-dove text-pink-300'></i>",
+            "Infinite love just for you! <i class='fas fa-infinity text-pink-500'></i>",
+            "Farhan <i class='fas fa-heart text-red-500'></i> Uzma, written in stars.",
+            "You have the kindest soul. <i class='fas fa-sun text-yellow-500'></i>",
+            "You inspire me every day. <i class='fas fa-gem text-blue-400'></i>",
+            "My dreams always have you in them."
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            startGame();
+        });
+
+        function startGame() {
+            gameActive = true;
+            spawnTimer = setInterval(spawnHeart, spawnInterval);
+            animationFrameId = requestAnimationFrame(updateGame);
+        }
+
+        function spawnHeart() {
+            if (!gameActive) return;
+
+            const heart = document.createElement('div');
+            heart.className = 'arcade-heart pointer-cursor';
+            
+            // Random hearts shapes
+            const colors = ['text-pink-500', 'text-rose-400', 'text-pink-400', 'text-red-500', 'text-purple-400'];
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            heart.innerHTML = `<i class="fas fa-heart ${randomColor}"></i>`;
+            
+            const x = Math.random() * (screen.clientWidth - 50) + 10;
+            heart.style.left = x + 'px';
+            heart.style.top = '-50px';
+
+            // Add click event
+            heart.addEventListener('click', (e) => {
+                popHeart(heart, x, parseFloat(heart.style.top));
+                e.stopPropagation();
+            });
+
+            // Touch support
+            heart.addEventListener('touchstart', (e) => {
+                popHeart(heart, x, parseFloat(heart.style.top));
+                e.stopPropagation();
+                e.preventDefault();
+            });
+
+            screen.appendChild(heart);
+            activeHearts.push({
+                el: heart,
+                y: -50,
+                x: x,
+                speed: 1.5 + Math.random() * 2,
+                wobbleSpeed: Math.random() * 0.05 + 0.02,
+                wobbleAmp: Math.random() * 1.5 + 0.5,
+                angle: Math.random() * 100
+            });
+        }
+
+        function popHeart(el, x, y) {
+            // Remove heart from screen & array
+            el.remove();
+            const idx = activeHearts.findIndex(h => h.el === el);
+            if (idx !== -1) activeHearts.splice(idx, 1);
+
+            score++;
+            scoreVal.innerText = score;
+
+            // Trigger float compliment text
+            showCompliment(x, y);
+
+            // Pop animation / particles
+            createBurst(x + 20, y + 20);
+
+            // Reveal next button if target hit
+            if (score >= 15) {
+                const nextBtn = document.getElementById('next-btn');
+                if (nextBtn.classList.contains('hidden')) {
+                    nextBtn.classList.remove('hidden');
+                    gsap.from(nextBtn, { opacity: 0, y: 20, duration: 1 });
+                }
+            }
+        }
+
+        function showCompliment(x, y) {
+            const bubble = document.createElement('div');
+            bubble.className = 'text-bubble';
+            bubble.innerHTML = compliments[Math.floor(Math.random() * compliments.length)];
+            
+            // Constrain bubble within bounds
+            let leftPos = x - 50;
+            if (leftPos < 10) leftPos = 10;
+            if (leftPos + 200 > screen.clientWidth) leftPos = screen.clientWidth - 210;
+
+            bubble.style.left = leftPos + 'px';
+            bubble.style.top = y + 'px';
+
+            screen.appendChild(bubble);
+
+            gsap.to(bubble, {
+                y: '-=60',
+                opacity: 0,
+                duration: 2.2,
+                ease: "power1.out",
+                onComplete: () => bubble.remove()
+            });
+        }
+
+        function createBurst(x, y) {
+            for(let i=0; i<8; i++) {
+                const p = document.createElement('div');
+                p.className = 'absolute pointer-events-none rounded-full';
+                p.style.width = '6px';
+                p.style.height = '6px';
+                p.style.background = '#ff6b9e';
+                p.style.left = x + 'px';
+                p.style.top = y + 'px';
+                screen.appendChild(p);
+
+                const angle = Math.random() * Math.PI * 2;
+                const v = 30 + Math.random() * 60;
+                gsap.to(p, {
+                    x: "+=" + (Math.cos(angle) * v),
+                    y: "-=" + (Math.sin(angle) * v),
+                    opacity: 0,
+                    duration: 0.8 + Math.random() * 0.4,
+                    onComplete: () => p.remove()
+                });
+            }
+        }
+
+        function updateGame() {
+            if (!gameActive) return;
+
+            for (let i = activeHearts.length - 1; i >= 0; i--) {
+                const h = activeHearts[i];
+                h.y += h.speed;
+                h.angle += h.wobbleSpeed;
+                const wobbleX = h.x + Math.sin(h.angle) * h.wobbleAmp * 15;
+                
+                h.el.style.top = h.y + 'px';
+                h.el.style.left = wobbleX + 'px';
+
+                // Check out of bounds
+                if (h.y > screen.clientHeight) {
+                    h.el.remove();
+                    activeHearts.splice(i, 1);
+                }
+            }
+
+            animationFrameId = requestAnimationFrame(updateGame);
+        }
+    </script>
+</body>
+</html>

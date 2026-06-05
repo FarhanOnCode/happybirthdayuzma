@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Song Dedication Room</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="global.css?v=2">
+    <style>
+        .vinyl-container {
+            perspective: 800px;
+        }
+        .vinyl-record {
+            background: radial-gradient(circle, #ffe3e8 30%, #ffd6e0 40%, #ffb3c1 50%, #ff8da1 70%);
+            border: 6px solid #ffccd5;
+            box-shadow: 0 15px 35px rgba(255,107,158,0.15), 0 0 30px rgba(255, 141, 161, 0.1);
+            transform-style: preserve-3d;
+            transition: transform 0.5s;
+        }
+        .vinyl-record.spinning {
+            animation: spinRecord 4s linear infinite;
+        }
+        @keyframes spinRecord {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .album-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 141, 161, 0.25);
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            cursor: pointer;
+        }
+        .album-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 107, 158, 0.4);
+            box-shadow: 0 10px 25px rgba(255, 107, 158, 0.15);
+        }
+        .album-card.active {
+            background: rgba(255, 141, 161, 0.15);
+            border-color: #ff8da1;
+            box-shadow: 0 10px 30px rgba(255, 107, 158, 0.2);
+        }
+        .visualizer-bar {
+            width: 4px;
+            background: linear-gradient(to top, #ff6b9e, #ffccd5);
+            border-radius: 2px;
+            transition: height 0.1s ease;
+        }
+        .lyric-particle {
+            position: absolute;
+            color: rgba(255, 107, 158, 0.85);
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            pointer-events: none;
+            text-shadow: 0 0 10px rgba(255, 245, 247, 0.9);
+            z-index: 5;
+        }
+    </style>
+</head>
+<body class="overflow-hidden text-[#4a1525]" style="background: radial-gradient(circle, rgba(255,141,161,0.15) 0%, rgba(255,245,247,1) 80%);">
+    <!-- Magic Cursor -->
+    <div id="magic-cursor" class="magic-cursor"></div>
+    <div id="magic-cursor-follower" class="magic-cursor-follower"></div>
+    <div id="transition-overlay" class="fixed inset-0 bg-[#fff5f7] z-[9999] pointer-events-none opacity-0"></div>
+
+    <main id="content" class="relative w-screen h-screen flex flex-col md:flex-row items-center justify-center p-6 md:p-12 gap-12">
+        <!-- Floating particles layer -->
+        <div id="lyrics-particle-area" class="absolute inset-0 z-0 pointer-events-none"></div>
+
+        <!-- Left Column: Album Selections -->
+        <div class="w-full md:w-1/2 flex flex-col justify-center z-10">
+            <h1 class="text-4xl md:text-5xl cinzel font-bold text-pink-600 mb-2 drop-shadow-sm">Music Universe</h1>
+            <p class="text-lg playfair text-pink-600/80 italic mb-8 font-semibold">Songs dedicated to my favorite melody...</p>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Card 1 -->
+                <div class="album-card active p-5 rounded-2xl flex items-center gap-4" onclick="selectTrack(0, this)">
+                    <div class="w-16 h-16 rounded-lg bg-gradient-to-br from-pink-400 to-pink-600 flex items-center justify-center text-white text-2xl font-bold shadow-md"><i class="fas fa-heart"></i></div>
+                    <div>
+                        <h4 class="font-bold cinzel text-sm text-pink-900 font-bold">When I Miss You</h4>
+                        <p class="text-xs text-pink-600/80 mt-1 font-semibold">Ocean of Tears</p>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="album-card p-5 rounded-2xl flex items-center gap-4" onclick="selectTrack(1, this)">
+                    <div class="w-16 h-16 rounded-lg bg-gradient-to-br from-pink-300 to-pink-500 flex items-center justify-center text-white text-2xl font-bold shadow-md"><i class="fas fa-brain"></i></div>
+                    <div>
+                        <h4 class="font-bold cinzel text-sm text-pink-900 font-bold">When I Think About You</h4>
+                        <p class="text-xs text-pink-600/80 mt-1 font-semibold">Universe of Us</p>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="album-card p-5 rounded-2xl flex items-center gap-4" onclick="selectTrack(2, this)">
+                    <div class="w-16 h-16 rounded-lg bg-gradient-to-br from-pink-400 to-pink-500 flex items-center justify-center text-white text-2xl font-bold shadow-md"><i class="fas fa-bolt"></i></div>
+                    <div>
+                        <h4 class="font-bold cinzel text-sm text-pink-900 font-bold">Our Vibe</h4>
+                        <p class="text-xs text-pink-600/80 mt-1 font-semibold">Electric Hearts</p>
+                    </div>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="album-card p-5 rounded-2xl flex items-center gap-4" onclick="selectTrack(3, this)">
+                    <div class="w-16 h-16 rounded-lg bg-gradient-to-br from-pink-300 to-pink-400 flex items-center justify-center text-white text-2xl font-bold shadow-md"><i class="fas fa-sun"></i></div>
+                    <div>
+                        <h4 class="font-bold cinzel text-sm text-pink-900 font-bold">Your Smile</h4>
+                        <p class="text-xs text-pink-600/80 mt-1 font-semibold">Sunlight in Rain</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Player & Vinyl -->
+        <div class="w-full md:w-1/2 flex flex-col items-center justify-center z-10">
+            <div class="vinyl-container flex flex-col items-center">
+                <!-- Record -->
+                <div class="w-64 h-64 md:w-80 md:h-80 rounded-full vinyl-record flex items-center justify-center relative spinning" id="vinyl">
+                    <!-- Record Label Center -->
+                    <div id="vinyl-center" class="w-20 h-20 md:w-28 md:h-28 rounded-full bg-gradient-to-tr from-pink-400 to-pink-600 border-4 border-pink-100 flex items-center justify-center">
+                        <i class="fas fa-music text-white text-xl md:text-2xl"></i>
+                    </div>
+                </div>
+
+                <!-- Controller Area -->
+                <div class="mt-8 flex flex-col items-center w-full max-w-sm">
+                    <h3 id="player-title" class="text-xl cinzel font-bold mb-1 text-center">Ocean of Tears</h3>
+                    <p id="player-mood" class="text-sm text-pink-600/80 mb-6 italic font-semibold">When I Miss You</p>
+
+                    <!-- Equalizer Visualizer -->
+                    <div class="flex items-end justify-center gap-[3px] h-12 mb-6" id="visualizer">
+                        <!-- 20 visualizer bars -->
+                        <div class="visualizer-bar h-2"></div>
+                        <div class="visualizer-bar h-4"></div>
+                        <div class="visualizer-bar h-8"></div>
+                        <div class="visualizer-bar h-3"></div>
+                        <div class="visualizer-bar h-6"></div>
+                        <div class="visualizer-bar h-9"></div>
+                        <div class="visualizer-bar h-1"></div>
+                        <div class="visualizer-bar h-5"></div>
+                        <div class="visualizer-bar h-10"></div>
+                        <div class="visualizer-bar h-4"></div>
+                        <div class="visualizer-bar h-7"></div>
+                        <div class="visualizer-bar h-12"></div>
+                        <div class="visualizer-bar h-2"></div>
+                        <div class="visualizer-bar h-8"></div>
+                        <div class="visualizer-bar h-3"></div>
+                        <div class="visualizer-bar h-6"></div>
+                    </div>
+
+                    <!-- Music controls -->
+                    <div class="flex items-center gap-6">
+                        <button class="text-pink-600/60 hover:text-pink-600 text-2xl transition-colors pointer-cursor" onclick="prevTrack()"><i class="fas fa-step-backward"></i></button>
+                        <button id="play-pause" class="w-16 h-16 rounded-full bg-pink-500 hover:bg-pink-600 flex items-center justify-center text-white text-2xl shadow-lg hover:scale-105 transition-all pointer-cursor glow-pink" onclick="togglePlay()"><i class="fas fa-pause" id="play-icon"></i></button>
+                        <button class="text-pink-600/60 hover:text-pink-600 text-2xl transition-colors pointer-cursor" onclick="nextTrack()"><i class="fas fa-step-forward"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="fixed bottom-8 right-8 z-50">
+            <a href="page8.html" id="next-btn" class="group flex items-center gap-3 bg-pink-100/50 backdrop-blur-md px-6 py-3 rounded-full border border-pink-300/30 hover:bg-pink-200 transition-all pointer-cursor">
+                <span class="text-pink-600 font-medium tracking-wider">Love Quiz</span>
+                <i class="fas fa-arrow-right text-pink-600 group-hover:translate-x-1 transition-transform"></i>
+            </a>
+        </div>
+
+        <!-- Audio elements (Bensound or custom romantic instrumental tracks) -->
+        <audio id="track0" loop>
+            <source src="https://www.bensound.com/bensound-music/bensound-romantic.mp3" type="audio/mpeg">
+        </audio>
+        <audio id="track1" loop>
+            <source src="https://www.bensound.com/bensound-music/bensound-love.mp3" type="audio/mpeg">
+        </audio>
+        <audio id="track2" loop>
+            <source src="https://www.bensound.com/bensound-music/bensound-memories.mp3" type="audio/mpeg">
+        </audio>
+        <audio id="track3" loop>
+            <source src="https://www.bensound.com/bensound-music/bensound-tenderness.mp3" type="audio/mpeg">
+        </audio>
+    </main>
+
+    <!-- Global Scripts -->
+    <script src="global.js?v=2"></script>
+    <script>
+        const tracks = [
+            { title: "Ocean of Tears", mood: "When I Miss You", lyrics: ["Every second apart feels like an eternity...", "I look at your picture and my heart smiles...", "You are my favorite thought.", "I miss your warm embrace and your cute voice."] },
+            { title: "Universe of Us", mood: "When I Think About You", lyrics: ["My mind is a gallery of your smiles...", "You make the universe look plain.", "You are poetry in motion.", "In my head, it is always you."] },
+            { title: "Electric Hearts", mood: "Our Vibe", lyrics: ["We are written in the stars...", "Unbreakable bond, infinite vibes.", "Late night talks that never get old.", "Living our favorite movie scene."] },
+            { title: "Sunlight in Rain", mood: "Your Smile", lyrics: ["Your smile can light up dark galaxies...", "Simply beautiful, inside and out.", "The reason my heart beats faster.", "You are my sunshine."] }
+        ];
+
+        let currentTrackIdx = 0;
+        let isPlaying = true;
+        let lyricTimer;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Mute global background music on this page to avoid clash
+            const mainBgMusic = document.getElementById('bg-music');
+            if (mainBgMusic) mainBgMusic.pause();
+
+            // Set up visualizer interval
+            setInterval(animateVisualizer, 100);
+
+            // Play track 0 by default
+            playCurrentTrack();
+            startLyricsAnimation();
+        });
+
+        function animateVisualizer() {
+            const bars = document.querySelectorAll('.visualizer-bar');
+            bars.forEach(bar => {
+                if (isPlaying) {
+                    const height = Math.random() * 40 + 8; // Random height up to 48px
+                    bar.style.height = height + 'px';
+                } else {
+                    bar.style.height = '4px';
+                }
+            });
+        }
+
+        function playCurrentTrack() {
+            // Pause all tracks
+            for(let i=0; i<4; i++) {
+                const aud = document.getElementById('track' + i);
+                if (aud) aud.pause();
+            }
+
+            if (isPlaying) {
+                const currentAudio = document.getElementById('track' + currentTrackIdx);
+                if (currentAudio) {
+                    currentAudio.play().catch(err => console.log("Audio play deferred till user interaction."));
+                }
+            }
+        }
+
+        function togglePlay() {
+            isPlaying = !isPlaying;
+            const vinyl = document.getElementById('vinyl');
+            const playIcon = document.getElementById('play-icon');
+
+            if (isPlaying) {
+                vinyl.classList.add('spinning');
+                playIcon.className = 'fas fa-pause';
+                playCurrentTrack();
+                startLyricsAnimation();
+            } else {
+                vinyl.classList.remove('spinning');
+                playIcon.className = 'fas fa-play';
+                // Pause current audio
+                const currentAudio = document.getElementById('track' + currentTrackIdx);
+                if (currentAudio) currentAudio.pause();
+                clearInterval(lyricTimer);
+            }
+        }
+
+        function selectTrack(idx, element) {
+            // Remove active status from all album cards
+            document.querySelectorAll('.album-card').forEach(card => card.classList.remove('active'));
+            element.classList.add('active');
+
+            currentTrackIdx = idx;
+            isPlaying = true;
+            document.getElementById('vinyl').classList.add('spinning');
+            document.getElementById('play-icon').className = 'fas fa-pause';
+
+            document.getElementById('player-title').innerText = tracks[idx].title;
+            document.getElementById('player-mood').innerText = tracks[idx].mood;
+
+            playCurrentTrack();
+            startLyricsAnimation();
+        }
+
+        function nextTrack() {
+            let idx = (currentTrackIdx + 1) % tracks.length;
+            const cards = document.querySelectorAll('.album-card');
+            selectTrack(idx, cards[idx]);
+        }
+
+        function prevTrack() {
+            let idx = (currentTrackIdx - 1 + tracks.length) % tracks.length;
+            const cards = document.querySelectorAll('.album-card');
+            selectTrack(idx, cards[idx]);
+        }
+
+        function startLyricsAnimation() {
+            clearInterval(lyricTimer);
+            
+            // Initial burst
+            spawnLyric();
+            
+            lyricTimer = setInterval(() => {
+                spawnLyric();
+            }, 3000);
+        }
+
+        function spawnLyric() {
+            if (!isPlaying) return;
+
+            const area = document.getElementById('lyrics-particle-area');
+            const particle = document.createElement('div');
+            particle.className = 'lyric-particle';
+            
+            const activeLyricsList = tracks[currentTrackIdx].lyrics;
+            const randomText = activeLyricsList[Math.floor(Math.random() * activeLyricsList.length)];
+            particle.innerText = randomText;
+            
+            // Random start position
+            const x = Math.random() * (window.innerWidth - 300) + 50;
+            const y = window.innerHeight - 50;
+            
+            particle.style.left = x + 'px';
+            particle.style.top = y + 'px';
+            
+            area.appendChild(particle);
+
+            gsap.to(particle, {
+                y: - (Math.random() * (window.innerHeight - 200) + 200),
+                x: x + (Math.random() * 200 - 100),
+                opacity: 0,
+                scale: 1.1,
+                duration: 6 + Math.random() * 4,
+                ease: "power1.out",
+                onComplete: () => {
+                    particle.remove();
+                }
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secret Vault</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="global.css?v=2">
+    <style>
+        .vault-door {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, #fff0f3 0%, #ffe3e8 100%);
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 20px solid #ffccd5;
+            box-shadow: inset 0 0 100px rgba(255, 107, 158, 0.1);
+            transition: transform 2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-origin: left;
+        }
+        .vault-door.open {
+            transform: perspective(1200px) rotateY(-105deg);
+        }
+        .keypad {
+            background: #fff5f7;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(255,107,158,0.1), inset 0 2px 5px rgba(255,255,255,0.8);
+            border: 2px solid #ffccd5;
+        }
+        .display {
+            background: #ffe5ea;
+            color: #ff4d6d;
+            font-family: monospace;
+            font-size: 2rem;
+            padding: 15px;
+            text-align: center;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            letter-spacing: 5px;
+            min-height: 70px;
+            box-shadow: inset 0 0 10px rgba(255,107,158,0.2);
+            border: 1px solid #ffb3c1;
+        }
+        .keys {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+        .key-btn {
+            background: #ffd6e0;
+            color: #4a1525;
+            border: none;
+            padding: 15px 20px;
+            font-size: 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #ff8da1;
+            transition: all 0.1s;
+        }
+        .key-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 #ff8da1;
+        }
+        .key-btn.action {
+            background: #ff4d6d;
+            color: white;
+            box-shadow: 0 4px 0 #c9184a;
+        }
+        .key-btn.action:active {
+            box-shadow: 0 0 0 #c9184a;
+        }
+        
+        .secret-content {
+            position: relative;
+            z-index: 10;
+            opacity: 0;
+            transform: scale(0.9);
+            padding: 40px;
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        .secret-letter {
+            background: rgba(255,255,255,0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,141,161,0.2);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 15px 40px rgba(255,107,158,0.1);
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden overflow-y-auto m-0 p-0 text-[#4a1525]">
+    <div id="magic-cursor" class="magic-cursor"></div>
+    <div id="magic-cursor-follower" class="magic-cursor-follower"></div>
+    <div id="transition-overlay" class="fixed inset-0 bg-[#fff5f7] z-[9999] pointer-events-none opacity-0"></div>
+
+    <main id="content" class="relative w-screen min-h-screen flex justify-center items-center py-10" style="background: radial-gradient(circle, rgba(255,141,161,0.15) 0%, rgba(255,245,247,1) 80%);">
+        
+        <!-- Vault Door -->
+        <div class="vault-door" id="vault-door">
+            <h2 class="text-3xl cinzel text-pink-600 mb-8 tracking-widest font-bold"><i class="fas fa-lock mr-3"></i>Restricted Access</h2>
+            <div class="keypad pointer-cursor">
+                <div class="display" id="display">_</div>
+                <div class="keys">
+                    <button class="key-btn" onclick="typeChar('U')">U</button>
+                    <button class="key-btn" onclick="typeChar('Z')">Z</button>
+                    <button class="key-btn" onclick="typeChar('M')">M</button>
+                    <button class="key-btn" onclick="typeChar('A')">A</button>
+                    <button class="key-btn" onclick="typeChar('0')">0</button>
+                    <button class="key-btn" onclick="typeChar('6')">6</button>
+                    <button class="key-btn action" onclick="clearDisplay()">CLR</button>
+                    <button class="key-btn" onclick="typeChar('1')">1</button>
+                    <button class="key-btn action" onclick="checkPassword()">ENT</button>
+                </div>
+            </div>
+            <p class="mt-8 text-pink-600/60 text-sm font-semibold">Hint: The magic code.</p>
+        </div>
+
+        <!-- Inside Content -->
+        <div class="secret-content" id="secret-content">
+            <h1 class="text-5xl cinzel text-pink-500 glow-pink mb-4 font-bold">Welcome to My Soul</h1>
+            <p class="text-xl text-pink-600 playfair mb-10 font-semibold">Access Granted: Level Infinity</p>
+            
+            <div class="secret-letter">
+                <h3 class="text-2xl text-pink-900 mb-6 font-bold">My Deepest Secret</h3>
+                <p class="text-lg text-[#4a1525] leading-relaxed font-light">
+                    If I had a million lifetimes, I would spend every single one of them searching for you.<br><br>
+                    You are not just my girlfriend; you are my peace, my home, and my favorite adventure. I built this vault not to hide anything from you, but to protect the most precious thing I own: the love I have for you.<br><br>
+                    Keep this in your heart forever.
+                </p>
+                <div class="mt-10 text-pink-500 font-bold text-2xl cinzel">- Yours, Farhan</div>
+            </div>
+
+            <div class="mt-12">
+                <a href="page15.html" id="next-btn" class="inline-flex items-center gap-3 bg-pink-500 hover:bg-pink-600 px-8 py-4 rounded-full transition-all pointer-cursor font-bold tracking-widest text-white shadow-lg shadow-pink-200">
+                    Claim Your Prize
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+    </main>
+
+    <script src="global.js?v=2"></script>
+    <script>
+        let currentInput = "";
+        const correctPassword = "UZMA0606";
+        const display = document.getElementById('display');
+
+        function typeChar(char) {
+            if (currentInput.length < 8) {
+                currentInput += char;
+                updateDisplay();
+            }
+        }
+
+        function clearDisplay() {
+            currentInput = "";
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            display.innerText = currentInput || "_";
+            display.style.color = "#ff6b9e";
+        }
+
+        function checkPassword() {
+            if (currentInput === correctPassword) {
+                display.innerText = "GRANTED";
+                display.style.color = "#00ff00";
+                
+                setTimeout(() => {
+                    gsap.to('#vault-door', { 
+                        rotationY: -105, 
+                        duration: 2.5, 
+                        ease: "power2.inOut",
+                        onComplete: () => {
+                            document.getElementById('vault-door').style.pointerEvents = 'none';
+                        }
+                    });
+
+                    gsap.to('#secret-content', {
+                        opacity: 1,
+                        scale: 1,
+                        duration: 1.5,
+                        delay: 1,
+                        ease: "back.out(1.2)"
+                    });
+                }, 1000);
+            } else {
+                display.innerText = "DENIED";
+                display.style.color = "#ff0000";
+                gsap.to('.keypad', { x: -10, yoyo: true, repeat: 5, duration: 0.05 });
+                setTimeout(() => clearDisplay(), 1000);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pinterest Wall</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="global.css?v=2">
+    <style>
+        .board-container {
+            width: 100%;
+            height: 80vh;
+            position: relative;
+            background: radial-gradient(circle, rgba(255,141,161,0.15) 0%, rgba(255,245,247,1) 80%);
+            border: 2px solid rgba(255, 141, 161, 0.3);
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: inset 0 0 40px rgba(255,141,161,0.1);
+        }
+        .board-item {
+            position: absolute;
+            cursor: move;
+            user-select: none;
+            transition: box-shadow 0.2s, transform 0.2s;
+            z-index: 10;
+        }
+        .board-item:hover {
+            box-shadow: 0 15px 30px rgba(255, 107, 158, 0.2);
+            transform: scale(1.05) !important;
+            z-index: 100 !important;
+        }
+        .board-item:active {
+            transform: scale(1.02) !important;
+            box-shadow: 0 20px 40px rgba(255, 141, 161, 0.3);
+            z-index: 1000 !important;
+        }
+        .polaroid {
+            background: #fff;
+            padding: 12px 12px 28px 12px;
+            color: #4a1525;
+            box-shadow: 0 8px 20px rgba(255, 107, 158, 0.15);
+            border-radius: 4px;
+        }
+        .sticker-glow {
+            filter: drop-shadow(0 0 8px rgba(255,107,158,0.8));
+        }
+        .butterfly {
+            animation: flap 0.6s ease-in-out infinite alternate;
+        }
+        @keyframes flap {
+            0% { transform: scaleX(1); }
+            100% { transform: scaleX(0.3); }
+        }
+    </style>
+</head>
+<body class="overflow-hidden flex flex-col justify-center items-center min-h-screen p-4">
+    <!-- Magic Cursor -->
+    <div id="magic-cursor" class="magic-cursor"></div>
+    <div id="magic-cursor-follower" class="magic-cursor-follower"></div>
+    <div id="transition-overlay" class="fixed inset-0 bg-[#fff5f7] z-[9999] pointer-events-none opacity-0"></div>
+
+    <main id="content" class="w-full flex flex-col items-center">
+        <h1 class="text-3xl md:text-5xl cinzel text-pink-600 font-bold mb-2 tracking-widest text-center glow-pink">Our Aesthetic Moodboard</h1>
+        <p class="text-sm playfair text-pink-600/80 mb-6 italic text-center">A scrapbook of my feelings for you. You can drag and reposition any item!</p>
+
+        <!-- Pinterest Scrapbook Board -->
+        <div class="board-container" id="board">
+            
+            <!-- Polaroid 1 -->
+            <div class="board-item polaroid w-44" style="left: 10%; top: 15%; transform: rotate(-5deg);">
+                <div class="w-full h-32 bg-gradient-to-br from-pink-400 to-pink-600 rounded flex items-center justify-center text-white mb-3">
+                    <i class="fas fa-heart text-3xl animate-pulse text-white"></i>
+                </div>
+                <div class="font-bold text-center text-xs playfair italic">Where it all began...</div>
+            </div>
+
+            <!-- Polaroid 2 -->
+            <div class="board-item polaroid w-48" style="left: 55%; top: 10%; transform: rotate(6deg);">
+                <div class="w-full h-36 bg-gradient-to-tr from-pink-200 to-pink-300 rounded flex flex-col items-center justify-center text-[#4a1525] mb-3 p-2">
+                    <i class="fas fa-moon text-pink-600 text-3xl mb-2"></i>
+                    <span class="text-[10px] text-pink-700/80 font-mono">LAT: 06.06.06</span>
+                </div>
+                <div class="font-bold text-center text-xs playfair italic">Under the starry skies</div>
+            </div>
+
+            <!-- Handwritten Note -->
+            <div class="board-item bg-amber-50 text-gray-800 p-5 w-52 rounded-xl shadow-lg border border-amber-200" style="left: 30%; top: 40%; transform: rotate(-3deg);">
+                <span class="text-red-500 font-bold text-xs uppercase tracking-widest block mb-2"><i class="fas fa-thumbtack mr-1"></i> Sticky note</span>
+                <p class="playfair italic text-sm leading-relaxed">"You are my sun, my moon, and all of my stars. There is no version of my universe where I don't love you."</p>
+                <div class="text-right mt-3 font-bold text-xs font-mono text-pink-600">- F.</div>
+            </div>
+
+            <!-- Sticker: Neon Heart -->
+            <div class="board-item sticker-glow text-pink-400 text-5xl" style="left: 15%; top: 60%; transform: rotate(12deg);">
+                <i class="fas fa-heart"></i>
+            </div>
+
+            <!-- Sticker: Butterfly -->
+            <div class="board-item text-purple-400 text-4xl flex items-center justify-center" style="left: 70%; top: 55%; transform: rotate(-15deg);">
+                <div class="butterfly"><i class="fas fa-images"></i></div>
+            </div>
+
+            <!-- Sticker: Infinite Sign -->
+            <div class="board-item text-yellow-400 text-5xl" style="left: 45%; top: 20%; transform: rotate(-10deg);">
+                <i class="fas fa-infinity animate-pulse"></i>
+            </div>
+
+            <!-- Sticker: Cute Label -->
+            <div class="board-item bg-gradient-to-r from-pink-400 to-rose-500 px-4 py-2 rounded-full font-bold tracking-widest text-xs shadow-md text-white" style="left: 75%; top: 35%; transform: rotate(4deg);">
+                <i class="fas fa-crown text-pink-100"></i> PRINCESS UZMA <i class="fas fa-crown text-pink-100"></i>
+            </div>
+
+            <!-- Sticker: Roses -->
+            <div class="board-item text-rose-500 text-5xl" style="left: 42%; top: 70%; transform: rotate(-8deg);">
+                <i class="fas fa-spa"></i>
+            </div>
+
+            <!-- Polaroid 3 -->
+            <div class="board-item polaroid w-44" style="left: 72%; top: 68%; transform: rotate(8deg);">
+                <div class="w-full h-32 bg-gradient-to-br from-pink-300 to-rose-400 rounded flex items-center justify-center text-white mb-3">
+                    <i class="fas fa-cake-candles text-3xl text-white"></i>
+                </div>
+                <div class="font-bold text-center text-xs playfair italic">Happy June 6th! <i class="fas fa-birthday-cake text-pink-400"></i></div>
+            </div>
+
+        </div>
+
+        <div class="fixed bottom-8 right-8 z-50">
+            <a href="page14.html" id="next-btn" class="group flex items-center gap-3 bg-pink-100/50 backdrop-blur-md px-6 py-3 rounded-full border border-pink-300/30 hover:bg-pink-200 transition-all pointer-cursor">
+                <span class="text-pink-600 font-medium tracking-wider">Secret Vault</span>
+                <i class="fas fa-arrow-right text-pink-600 group-hover:translate-x-1 transition-transform"></i>
+            </a>
+        </div>
+    </main>
+
+    <!-- Global Scripts -->
+    <script src="global.js?v=2"></script>
+    <script>
+        let highestZ = 100;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const items = document.querySelectorAll('.board-item');
+            
+            items.forEach(item => {
+                makeDraggable(item);
+            });
+        });
+
+        function makeDraggable(element) {
+            let active = false;
+            let currentX;
+            let currentY;
+            let initialX;
+            let initialY;
+            let xOffset = 0;
+            let yOffset = 0;
+
+            // Get initial offset if already positioned via inline styles
+            const style = window.getComputedStyle(element);
+            xOffset = 0;
+            yOffset = 0;
+
+            element.addEventListener("mousedown", dragStart);
+            element.addEventListener("mouseup", dragEnd);
+            element.addEventListener("mousemove", drag);
+
+            element.addEventListener("touchstart", dragStart, {passive: true});
+            element.addEventListener("touchend", dragEnd);
+            element.addEventListener("touchmove", drag, {passive: true});
+
+            function dragStart(e) {
+                // Raise z-index
+                highestZ++;
+                element.style.zIndex = highestZ;
+
+                const event = e.type === "touchstart" ? e.touches[0] : e;
+                initialX = event.clientX - xOffset;
+                initialY = event.clientY - yOffset;
+
+                if (e.target === element || element.contains(e.target)) {
+                    active = true;
+                }
+            }
+
+            function dragEnd() {
+                active = false;
+            }
+
+            function drag(e) {
+                if (active) {
+                    const event = e.type === "touchmove" ? e.touches[0] : e;
+                    
+                    currentX = event.clientX - initialX;
+                    currentY = event.clientY - initialY;
+
+                    xOffset = currentX;
+                    yOffset = currentY;
+
+                    setTranslate(currentX, currentY, element);
+                }
+            }
+
+            function setTranslate(xPos, yPos, el) {
+                // Keep initial rotations intact if we translate
+                const rot = el.style.transform.match(/rotate\([^)]+\)/) || ["rotate(0deg)"];
+                el.style.transform = `translate3d(${xPos}px, ${yPos}px, 0) ${rot[0]}`;
+            }
+        }
+    </script>
+</body>
+</html>

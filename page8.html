@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="global.css?v=2">
+    <style>
+        .quiz-container {
+            background: rgba(255,255,255,0.75);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,141,161,0.3);
+            border-radius: 30px;
+            padding: 40px;
+            width: 90%;
+            max-width: 800px;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            box-shadow: 0 15px 45px rgba(255,107,158,0.1);
+        }
+        .option-btn {
+            background: rgba(255,255,255,0.9);
+            border: 2px solid rgba(255,141,161,0.2);
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            color: #4a1525;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            font-family: 'Inter', sans-serif;
+            position: relative;
+            overflow: hidden;
+        }
+        .option-btn:hover {
+            background: rgba(255,107,158,0.1);
+            border-color: #ff6b9e;
+            transform: scale(1.02);
+        }
+        .option-btn.selected {
+            background: #ff6b9e;
+            color: white;
+            border-color: #ff6b9e;
+            box-shadow: 0 0 20px rgba(255,107,158,0.3);
+        }
+        .floating-heart {
+            position: absolute;
+            pointer-events: none;
+            color: #ff6b9e;
+            font-size: 2rem;
+            z-index: 5;
+            animation: floatUp 3s ease-in infinite;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-100vh) scale(1.5); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="overflow-hidden m-0 p-0 flex items-center justify-center min-h-screen">
+    <div id="magic-cursor" class="magic-cursor"></div>
+    <div id="magic-cursor-follower" class="magic-cursor-follower"></div>
+    <div id="transition-overlay" class="fixed inset-0 bg-[#fff5f7] z-[9999] pointer-events-none opacity-0"></div>
+
+    <div class="fixed inset-0 z-0" style="background: radial-gradient(circle, rgba(255,141,161,0.15) 0%, rgba(255,245,247,1) 80%);"></div>
+
+    <main id="content" class="w-full flex justify-center items-center">
+        <div class="quiz-container" id="quiz-box">
+            <h2 class="text-pink-500 cinzel text-xl mb-2 tracking-widest font-bold" id="q-counter">Question 1 / 3</h2>
+            <h1 class="text-3xl md:text-5xl playfair font-bold mb-10 text-[#4a1525]" id="question-text">Who loves the other more?</h1>
+            
+            <div id="options-container" class="flex flex-col gap-4">
+                <button class="option-btn pointer-cursor" onclick="selectAnswer(this)">Farhan (Obviously)</button>
+                <button class="option-btn pointer-cursor" onclick="selectAnswer(this)">Uzma (Wait, really?)</button>
+                <button class="option-btn pointer-cursor" onclick="selectAnswer(this)">It's a tie!</button>
+            </div>
+
+            <div id="feedback" class="mt-8 text-2xl cinzel text-pink-500 font-bold opacity-0 h-10 glow-pink"></div>
+        </div>
+
+        <div class="fixed bottom-8 right-8 z-50">
+            <a href="page9.html" id="next-btn" class="hidden group flex items-center gap-3 bg-pink-100/50 backdrop-blur-md px-6 py-3 rounded-full border border-pink-300/30 hover:bg-pink-200 transition-all pointer-cursor text-pink-600">
+                <span class="font-medium tracking-wider">Next Game</span>
+                <i class="fas fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+            </a>
+        </div>
+    </main>
+
+    <script src="global.js?v=2"></script>
+    <script>
+        const questions = [
+            {
+                q: "Who is the cutest person in the universe?",
+                options: ["Uzma", "Also Uzma", "Definitely Uzma"],
+                feedback: "Correct! The universe agrees. <i class='fas fa-heart text-red-500'></i>"
+            },
+            {
+                q: "What is my absolute favorite thing about you?",
+                options: ["Your beautiful smile", "Your pure heart", "Everything"],
+                feedback: "Trick question! It's EVERYTHING. <i class='fas fa-heart text-red-500'></i>"
+            },
+            {
+                q: "Who fell in love first?",
+                options: ["Farhan", "Me", "It was written in the stars"],
+                feedback: "Doesn't matter, because I'll love you forever! <i class='fas fa-heart text-red-500'></i>"
+            }
+        ];
+
+        let currentQ = 0;
+
+        function renderQuestion() {
+            const q = questions[currentQ];
+            document.getElementById('q-counter').innerText = `Question ${currentQ + 1} / ${questions.length}`;
+            document.getElementById('question-text').innerText = q.q;
+            
+            const optsContainer = document.getElementById('options-container');
+            optsContainer.innerHTML = '';
+            
+            q.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn pointer-cursor';
+                btn.innerText = opt;
+                btn.onclick = function() { selectAnswer(this, q.feedback); };
+                optsContainer.appendChild(btn);
+            });
+
+            gsap.from('#question-text, .option-btn', {
+                y: 20, opacity: 0, duration: 0.5, stagger: 0.1
+            });
+            document.getElementById('feedback').style.opacity = 0;
+        }
+
+        function selectAnswer(btn, feedbackText) {
+            // Disable all buttons
+            document.querySelectorAll('.option-btn').forEach(b => b.style.pointerEvents = 'none');
+            
+            btn.classList.add('selected');
+            
+            // Show feedback
+            const feedback = document.getElementById('feedback');
+            feedback.innerHTML = feedbackText;
+            gsap.to(feedback, { opacity: 1, duration: 0.5, scale: 1.1, yoyo: true, repeat: 1 });
+
+            fireConfetti();
+
+            setTimeout(() => {
+                feedback.innerHTML = "You Win My Heart Again! <i class='fas fa-heart text-red-500'></i>";
+                gsap.to(feedback, { opacity: 1, duration: 0.5 });
+                
+                setTimeout(() => {
+                    currentQ++;
+                    if (currentQ < questions.length) {
+                        gsap.to('#quiz-box', { opacity: 0, duration: 0.3, onComplete: () => {
+                            renderQuestion();
+                            gsap.to('#quiz-box', { opacity: 1, duration: 0.3 });
+                        }});
+                    } else {
+                        showFinalResult();
+                    }
+                }, 2000);
+            }, 1500);
+        }
+
+        function showFinalResult() {
+            document.getElementById('q-counter').style.display = 'none';
+            document.getElementById('question-text').innerText = "Quiz Completed! Score: 1000/100";
+            document.getElementById('options-container').innerHTML = `
+                <div class="text-xl playfair text-pink-900 mt-6 font-semibold">
+                    There were never any wrong answers, because my heart always chooses you.
+                </div>
+            `;
+            document.getElementById('feedback').style.display = 'none';
+            
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.classList.remove('hidden');
+            gsap.from(nextBtn, { opacity: 0, y: 20, duration: 1 });
+
+            // Create background floating hearts
+            for(let i=0; i<20; i++) {
+                createFloatingHeart();
+            }
+        }
+
+        function createFloatingHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'floating-heart';
+            heart.innerHTML = '<i class="fas fa-heart"></i>';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.top = '100vh';
+            heart.style.animationDuration = (Math.random() * 2 + 2) + 's';
+            heart.style.animationDelay = Math.random() * 2 + 's';
+            document.body.appendChild(heart);
+        }
+
+        function fireConfetti() {
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#ff6b9e', '#ffffff']
+            });
+        }
+
+        // Init first question (override the hardcoded html)
+        setTimeout(renderQuestion, 100);
+    </script>
+</body>
+</html>

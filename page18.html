@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Love Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="global.css?v=2">
+    <style>
+        .calc-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(255, 141, 161, 0.3);
+            box-shadow: 0 20px 50px rgba(255, 107, 158, 0.1);
+        }
+        .progress-bar-inner {
+            background: linear-gradient(to right, #ff6b9e, #ff8da1);
+            box-shadow: 0 0 10px rgba(255, 107, 158, 0.3);
+        }
+        .heart-pulse {
+            animation: pulseHeart 1s infinite alternate;
+        }
+        @keyframes pulseHeart {
+            0% { transform: scale(1.0); filter: drop-shadow(0 0 10px rgba(255, 107, 158, 0.6)); }
+            100% { transform: scale(1.15); filter: drop-shadow(0 0 25px rgba(255, 107, 158, 0.9)); }
+        }
+    </style>
+</head>
+<body class="overflow-hidden flex flex-col justify-center items-center min-h-screen p-4 text-[#4a1525]" style="background: radial-gradient(circle, rgba(255,141,161,0.15) 0%, rgba(255,245,247,1) 80%);">
+    <!-- Magic Cursor -->
+    <div id="magic-cursor" class="magic-cursor"></div>
+    <div id="magic-cursor-follower" class="magic-cursor-follower"></div>
+    <div id="transition-overlay" class="fixed inset-0 bg-[#fff5f7] z-[9999] pointer-events-none opacity-0"></div>
+
+    <main id="content" class="w-full flex flex-col items-center">
+        <h1 class="text-3xl md:text-5xl cinzel text-pink-600 font-bold mb-2 tracking-widest text-center drop-shadow-sm">Love Calculator</h1>
+        <p class="text-sm playfair text-pink-600/80 mb-10 italic text-center font-semibold">Are our stars aligned? Run the cosmic compatibility algorithm...</p>
+
+        <!-- Calculator Panel -->
+        <div class="calc-panel w-full max-w-md p-8 rounded-3xl flex flex-col items-center relative overflow-hidden" id="calc-panel">
+            
+            <!-- Inputs Stage -->
+            <div id="stage-inputs" class="w-full space-y-6">
+                <div>
+                    <label class="block text-xs cinzel text-pink-600 font-bold tracking-widest mb-2">Partner 1</label>
+                    <input type="text" id="name1" placeholder="Farhan" value="Farhan" class="w-full bg-white/60 border border-pink-200 rounded-2xl px-5 py-4 focus:outline-none focus:border-pink-500 transition-colors font-medium tracking-wide text-[#4a1525]">
+                </div>
+
+                <div class="flex justify-center text-pink-400 text-2xl py-2"><i class="fas fa-plus"></i></div>
+
+                <div>
+                    <label class="block text-xs cinzel text-pink-600 font-bold tracking-widest mb-2">Partner 2</label>
+                    <input type="text" id="name2" placeholder="Uzma" class="w-full bg-white/60 border border-pink-200 rounded-2xl px-5 py-4 focus:outline-none focus:border-pink-500 transition-colors font-medium tracking-wide text-[#4a1525]">
+                </div>
+
+                <button class="w-full mt-6 py-4 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-bold rounded-full transition-all pointer-cursor glow-pink flex items-center justify-center gap-3 text-lg" onclick="startCalculation()">
+                    <i class="fas fa-heartbeat"></i> Calculate Love
+                </button>
+            </div>
+
+            <!-- Loading Stage -->
+            <div id="stage-loading" class="w-full hidden flex flex-col items-center py-8">
+                <i class="fas fa-cog fa-spin text-pink-500 text-5xl mb-6"></i>
+                <h3 class="cinzel text-pink-600 font-bold mb-6 tracking-widest uppercase text-sm">Aligning Constellations...</h3>
+                <div class="w-full h-3 bg-pink-100 rounded-full overflow-hidden">
+                    <div id="load-bar" class="h-full progress-bar-inner w-0"></div>
+                </div>
+                <div class="mt-4 text-xs font-mono text-pink-700/80" id="diagnostic-text">ALGORITHM BOOT...</div>
+            </div>
+
+            <!-- Result Stage -->
+            <div id="stage-result" class="w-full hidden flex flex-col items-center py-6 text-center">
+                <div class="text-red-500 text-7xl mb-6 heart-pulse"><i class="fas fa-heart"></i></div>
+                <h3 class="cinzel text-pink-600 text-xs tracking-widest uppercase mb-1">Compatibility Score</h3>
+                <h2 class="text-5xl md:text-6xl font-black text-pink-600 mb-6 cinzel" id="score-text">Infinity %</h2>
+                
+                <p id="verdict-text" class="playfair italic text-pink-950 text-sm leading-relaxed max-w-sm mb-8">
+                    "Diagnostics complete: Devotion readings exceeded cosmic boundaries. Farhan's love is scientifically infinite!"
+                </p>
+
+                <button class="px-6 py-2 bg-pink-100/50 hover:bg-pink-200 border border-pink-300/30 rounded-full transition-all pointer-cursor text-pink-600 text-xs" onclick="resetCalculator()">Recalculate</button>
+            </div>
+
+        </div>
+
+        <div class="fixed bottom-8 right-8 z-50">
+            <a href="page19.html" id="next-btn" class="hidden group flex items-center gap-3 bg-pink-100/50 backdrop-blur-md px-6 py-3 rounded-full border border-pink-300/30 hover:bg-pink-200 transition-all pointer-cursor text-pink-600 shadow-md">
+                <span class="font-medium tracking-wider">The Final Surprise</span>
+                <i class="fas fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+            </a>
+        </div>
+    </main>
+
+    <!-- Global Scripts -->
+    <script src="global.js?v=2"></script>
+    <script>
+        const diagnostics = [
+            "BOOTING COMPATIBILITY ALGORITHM...",
+            "MEASURING HEART RATE PULSE...",
+            "MAPPING COSMIC STAR COORDINATES...",
+            "CALCULATING INFLECTION DEVOTION INDEX...",
+            "SUCCESS: RESULTS STABILIZED."
+        ];
+
+        function startCalculation() {
+            const name1 = document.getElementById('name1').value.trim().toLowerCase();
+            const name2 = document.getElementById('name2').value.trim().toLowerCase();
+
+            if (!name1 || !name2) {
+                alert("Please enter names to compute compatibility!");
+                return;
+            }
+
+            // Switch to loading
+            document.getElementById('stage-inputs').classList.add('hidden');
+            document.getElementById('stage-loading').classList.remove('hidden');
+
+            let progress = 0;
+            const bar = document.getElementById('load-bar');
+            const diagText = document.getElementById('diagnostic-text');
+
+            const interval = setInterval(() => {
+                progress += 5;
+                bar.style.width = progress + '%';
+                
+                // Cycle diagnostic text
+                const textIdx = Math.floor((progress / 100) * diagnostics.length);
+                if (diagnostics[textIdx]) {
+                    diagText.innerText = diagnostics[textIdx];
+                }
+
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    showResult(name1, name2);
+                }
+            }, 150);
+        }
+
+        function showResult(n1, n2) {
+            document.getElementById('stage-loading').classList.add('hidden');
+            document.getElementById('stage-result').classList.remove('hidden');
+
+            const isCorrectCouple = (n1.includes("farhan") && n2.includes("uzma")) || (n1.includes("uzma") && n2.includes("farhan"));
+
+            const scoreText = document.getElementById('score-text');
+            const verdictText = document.getElementById('verdict-text');
+            const nextBtn = document.getElementById('next-btn');
+
+            if (isCorrectCouple) {
+                scoreText.innerText = "Infinity %";
+                verdictText.innerText = `"Math error: Values exceeded maximum limits of the known universe! Farhan's devotion to Uzma is calculated to be infinitely endless."`;
+                
+                // Explode Confetti
+                confetti({
+                    particleCount: 150,
+                    spread: 80,
+                    origin: { y: 0.6 },
+                    colors: ['#ff6b9e', '#ffd700', '#ffffff']
+                });
+
+                nextBtn.classList.remove('hidden');
+                gsap.from(nextBtn, { opacity: 0, y: 20, duration: 1 });
+
+            } else {
+                // Generate a random funny low score
+                const randomScore = Math.floor(Math.random() * 20) + 1;
+                scoreText.innerText = randomScore + " %";
+                verdictText.innerText = `"ERROR: Stars did not align. Let's be real, the only cosmic compatibility formula that works is Farhan + Uzma! Try that instead."`;
+                nextBtn.classList.add('hidden');
+            }
+
+            gsap.from('#stage-result', { scale: 0.9, opacity: 0, duration: 0.6, ease: "back.out(1.5)" });
+        }
+
+        function resetCalculator() {
+            document.getElementById('stage-result').classList.add('hidden');
+            document.getElementById('stage-inputs').classList.remove('hidden');
+            document.getElementById('load-bar').style.width = '0%';
+        }
+    </script>
+</body>
+</html>

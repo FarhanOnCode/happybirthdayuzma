@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forever</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.6.0/confetti.browser.min.js"></script>
+    <link rel="stylesheet" href="global.css?v=2">
+    <style>
+        .spotlight {
+            position: absolute;
+            top: -50%; left: 50%;
+            width: 100vw; height: 200vh;
+            background: radial-gradient(ellipse at center, rgba(255,255,255,0.9) 0%, rgba(255,245,247,1) 50%);
+            transform: translateX(-50%);
+            pointer-events: none;
+            opacity: 0;
+            z-index: 10;
+        }
+        .text-stage {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            width: 100%;
+            z-index: 20;
+        }
+        .finale-text {
+            font-family: 'Cinzel', serif;
+            font-size: 3rem;
+            color: #4a1525;
+            text-shadow: 0 0 20px rgba(255,255,255,0.8);
+            opacity: 0;
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+        }
+        @media (min-width: 768px) {
+            .finale-text { font-size: 5rem; }
+        }
+        #btn-container {
+            position: absolute;
+            top: 60%; left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            gap: 2rem;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 30;
+        }
+        .btn-yes, .btn-no {
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            font-family: 'Inter', sans-serif;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .btn-yes {
+            background: #ff6b9e;
+            color: white;
+            box-shadow: 0 0 20px rgba(255,107,158,0.5);
+            border: none;
+        }
+        .btn-yes:hover {
+            transform: scale(1.1);
+        }
+        .btn-no {
+            background: rgba(255,255,255,0.8);
+            color: #4a1525;
+            border: 2px solid #ff8da1;
+            position: relative; /* For running away */
+        }
+        #final-message {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            text-align: center;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 40;
+        }
+    </style>
+</head>
+<body class="overflow-hidden m-0 p-0 text-[#4a1525]" style="background: radial-gradient(circle, rgba(255,141,161,0.15) 0%, rgba(255,245,247,1) 80%);">
+    <div id="magic-cursor" class="magic-cursor"></div>
+    <div id="magic-cursor-follower" class="magic-cursor-follower"></div>
+    <div id="transition-overlay" class="fixed inset-0 bg-[#fff5f7] z-[9999] pointer-events-none opacity-0"></div>
+
+    <main id="content" class="relative w-screen h-screen">
+        <div class="spotlight" id="spotlight"></div>
+        
+        <div class="text-stage">
+            <div class="finale-text" id="t1">Among Billions Of People...</div>
+            <div class="finale-text" id="t2">I Would Still Choose You.</div>
+            <div class="finale-text" id="t3">Again.</div>
+            <div class="finale-text" id="t4">And Again.</div>
+            <div class="finale-text" id="t5">And Again.</div>
+            <div class="finale-text text-pink-600 font-bold" id="t6">Happy Birthday My Love <i class="fas fa-heart text-red-500"></i></div>
+            <div class="finale-text text-pink-700" id="t7" style="font-size: 2.5rem;">Will You Keep Being My Favorite Person Forever?</div>
+        </div>
+
+        <div id="btn-container">
+            <button class="btn-yes pointer-cursor" id="btn-yes">YES</button>
+            <button class="btn-no pointer-cursor" id="btn-no">NO</button>
+        </div>
+
+        <div id="final-message">
+            <h1 class="text-6xl md:text-8xl cinzel text-pink-600 mb-6 drop-shadow-sm">I Love You!</h1>
+            <p class="text-2xl playfair text-pink-700">Forever and Always.</p>
+        </div>
+    </main>
+
+    <script src="global.js?v=2"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const tl = gsap.timeline({ delay: 1 });
+
+            // Spotlight appears
+            tl.to('#spotlight', { opacity: 1, duration: 2 })
+              // Sequence texts
+              .to('#t1', { opacity: 1, duration: 2 })
+              .to('#t1', { opacity: 0, duration: 1, delay: 1 })
+              
+              .to('#t2', { opacity: 1, duration: 2 })
+              .to('#t2', { opacity: 0, duration: 1, delay: 1 })
+              
+              .to('#t3', { opacity: 1, duration: 1 })
+              .to('#t3', { opacity: 0, duration: 0.5, delay: 0.5 })
+              
+              .to('#t4', { opacity: 1, duration: 1 })
+              .to('#t4', { opacity: 0, duration: 0.5, delay: 0.5 })
+              
+              .to('#t5', { opacity: 1, duration: 1 })
+              .to('#t5', { opacity: 0, duration: 0.5, delay: 0.5 })
+              
+              .to('#t6', { opacity: 1, scale: 1.2, duration: 2 })
+              .to('#t6', { opacity: 0, duration: 1, delay: 2 })
+              
+              .to('#t7', { opacity: 1, y: -100, duration: 2 })
+              .to('#btn-container', { opacity: 1, pointerEvents: 'auto', duration: 1 }, "-=1");
+
+            // No button runs away
+            const btnNo = document.getElementById('btn-no');
+            btnNo.addEventListener('mouseover', function(e) {
+                const maxX = window.innerWidth - this.clientWidth - 50;
+                const maxY = window.innerHeight - this.clientHeight - 50;
+                
+                // Random position
+                const newX = Math.random() * maxX - (window.innerWidth / 2) + (this.clientWidth / 2);
+                const newY = Math.random() * maxY - (window.innerHeight / 2) + (this.clientHeight / 2) + 100;
+
+                gsap.to(this, {
+                    x: newX,
+                    y: newY,
+                    duration: 0.3,
+                    ease: "power2.out"
+                });
+            });
+
+            // Yes button clicked
+            document.getElementById('btn-yes').addEventListener('click', () => {
+                gsap.to(['#t7', '#btn-container', '#spotlight'], { opacity: 0, duration: 1 });
+                
+                // Massive fireworks
+                if (typeof confetti === 'function') {
+                    var end = Date.now() + 15 * 1000;
+                    var colors = ['#ff6b9e', '#ffffff'];
+
+                    (function frame() {
+                        try {
+                            confetti({
+                                particleCount: 10,
+                                angle: 60,
+                                spread: 100,
+                                origin: { x: 0 },
+                                colors: colors
+                            });
+                            confetti({
+                                particleCount: 10,
+                                angle: 120,
+                                spread: 100,
+                                origin: { x: 1 },
+                                colors: colors
+                            });
+                        } catch (e) {
+                            console.error("Confetti error:", e);
+                        }
+
+                        if (Date.now() < end) {
+                            requestAnimationFrame(frame);
+                        }
+                    }());
+                }
+
+                gsap.to('#final-message', { opacity: 1, scale: 1.2, duration: 2, delay: 1, ease: "elastic.out(1, 0.3)" });
+
+                // Grand exit and auto redirect to index.html after 7 seconds
+                gsap.delayedCall(7, () => {
+                    const overlay = document.getElementById('transition-overlay');
+                    overlay.style.background = '#03000a';
+                    gsap.to(overlay, {
+                        opacity: 1,
+                        duration: 2.0,
+                        onComplete: () => {
+                            window.location.href = "index.html";
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>

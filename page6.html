@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Starring Us</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="global.css?v=2">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet">
+    <style>
+        .cinema-bg {
+            background: radial-gradient(circle at center, #1c0512 0%, #050005 100%);
+        }
+
+        .movie-screen-frame {
+            border: 10px solid #1f1f1f;
+            box-shadow: 
+                0 30px 60px rgba(0,0,0,0.8),
+                0 0 100px rgba(255, 107, 158, 0.15);
+            background: #ffe6eb;
+        }
+
+        /* Projector light beam */
+        .projector-beam {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            height: 100%;
+            background: conic-gradient(from 180deg at 50% 0%, rgba(255, 255, 255, 0.08) 0deg, transparent 15deg, transparent 345deg, rgba(255, 255, 255, 0.08) 360deg);
+            filter: blur(8px);
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* Velvet Curtains */
+        .curtain {
+            position: absolute;
+            top: 0;
+            height: 100%;
+            width: 50%;
+            background: 
+                repeating-linear-gradient(to right, #800020, #800020 20px, #4d0010 40px, #b8002a 60px);
+            box-shadow: 
+                inset -15px 0 30px rgba(0,0,0,0.7),
+                inset 15px 0 30px rgba(0,0,0,0.7);
+            z-index: 20;
+            transition: transform 2s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+
+        .curtain-left {
+            left: 0;
+            transform-origin: left center;
+        }
+
+        .curtain-right {
+            right: 0;
+            transform-origin: right center;
+        }
+
+        .curtain-tieback {
+            position: absolute;
+            top: 50%;
+            width: 35px;
+            height: 100px;
+            background: linear-gradient(135deg, #ffd700, #b8860b);
+            border: 2px solid #593c00;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            border-radius: 8px;
+            z-index: 25;
+            transition: all 2s ease;
+        }
+
+        .tieback-left { left: 0; transform: translateX(-40px); }
+        .tieback-right { right: 0; transform: translateX(40px); }
+
+        .curtain-open .curtain-left { transform: scaleX(0.08); }
+        .curtain-open .curtain-right { transform: scaleX(0.08); }
+        .curtain-open .tieback-left { transform: translateX(10px) rotate(-15deg); }
+        .curtain-open .tieback-right { transform: translateX(-10px) rotate(15deg); }
+
+        /* Cinema seats silhouettes */
+        .theater-seats {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 140px;
+            background: 
+                radial-gradient(ellipse at bottom, rgba(5,0,5,0.95) 0%, #000000 100%);
+            z-index: 25;
+            display: flex;
+            justify-content: space-around;
+            padding: 0 40px;
+            pointer-events: none;
+        }
+
+        .seat-row {
+            display: flex;
+            gap: 12px;
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        .seat-silhouette {
+            width: 48px;
+            height: 60px;
+            background: #0d0408;
+            border-radius: 12px 12px 0 0;
+            border-top: 3px solid #1c0913;
+            position: relative;
+            box-shadow: 0 -5px 15px rgba(0,0,0,0.5);
+        }
+
+        .seat-silhouette::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: -4px;
+            right: -4px;
+            height: 10px;
+            background: #080205;
+            border-radius: 5px;
+        }
+
+        .trailer-text {
+            font-family: 'Cinzel', serif;
+            color: #4a1525;
+            text-align: center;
+            position: absolute;
+            width: 100%;
+            opacity: 0;
+            filter: blur(10px);
+            text-shadow: 0 0 12px rgba(255, 255, 255, 0.9);
+            transform: scale(0.9);
+        }
+
+        .glow-title {
+            text-shadow: 0 0 20px rgba(255, 107, 158, 0.6);
+        }
+    </style>
+</head>
+<body class="overflow-hidden m-0 p-0 cinema-bg">
+    <!-- Magic Cursor -->
+    <div id="magic-cursor" class="magic-cursor"></div>
+    <div id="magic-cursor-follower" class="magic-cursor-follower"></div>
+    <div id="transition-overlay" class="fixed inset-0 bg-[#fff5f7] z-[9999] pointer-events-none opacity-0"></div>
+
+    <main id="content" class="relative w-screen h-screen flex flex-col justify-center items-center">
+        <!-- Floating Dust inside the Projector Beam Canvas -->
+        <canvas id="projector-dust" class="absolute inset-0 pointer-events-none z-10"></canvas>
+
+        <h1 class="text-4xl md:text-5xl cinzel text-pink-500 mb-8 tracking-widest glow-title opacity-0 font-black z-30" id="cinema-title">Grand Premiere</h1>
+
+        <!-- The Screen container -->
+        <div class="relative w-[85%] max-w-[950px] aspect-[21/9] movie-screen-frame rounded-2xl overflow-hidden z-10 flex items-center justify-center bg-[#ffeef2]" id="screen-container">
+            <!-- Projector Cone -->
+            <div class="projector-beam" id="projector-beam"></div>
+
+            <!-- Left and Right Velvet Curtains -->
+            <div class="curtain curtain-left" id="curtain-left"></div>
+            <div class="curtain curtain-right" id="curtain-right"></div>
+            
+            <!-- Tiebacks -->
+            <div class="curtain-tieback tieback-left" id="tieback-left"></div>
+            <div class="curtain-tieback tieback-right" id="tieback-right"></div>
+
+            <!-- Screen Content/Slides -->
+            <div class="trailer-text text-3xl md:text-5xl leading-snug font-bold" id="scene1">In a world full of ordinary...</div>
+            <div class="trailer-text text-4xl md:text-6xl text-pink-600 font-extrabold" id="scene2">I Found My Magic.</div>
+            <div class="trailer-text text-2xl md:text-4xl italic font-semibold playfair" id="scene3">"You are my Titanic sunset, without the sinking."</div>
+            <div class="trailer-text text-2xl md:text-4xl italic font-semibold playfair" id="scene4">"My La La Land, where we always end up together."</div>
+            <div class="trailer-text text-2xl md:text-4xl italic font-semibold playfair" id="scene5">"A Notebook written just for you and me."</div>
+            
+            <div class="trailer-text flex flex-col items-center justify-center" id="scene-final">
+                <span class="text-2xl text-pink-800 tracking-[0.3em] font-bold mb-4">STARRING</span>
+                <span class="text-5xl md:text-7xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-rose-600 tracking-wider">Farhan <i class="fas fa-heart text-rose-500 animate-pulse"></i> Uzma</span>
+                <span class="mt-6 text-lg text-pink-700 font-semibold tracking-wide">★★★★★ "The Greatest Love Story Ever Told"</span>
+            </div>
+        </div>
+
+        <!-- Silhouette of Seats rows -->
+        <div class="theater-seats">
+            <div class="seat-row">
+                <div class="seat-silhouette"></div>
+                <div class="seat-silhouette"></div>
+                <div class="seat-silhouette"></div>
+                <div class="seat-silhouette"></div>
+                <div class="seat-silhouette"></div>
+                <div class="seat-silhouette"></div>
+                <div class="seat-silhouette font-sans"></div>
+                <div class="seat-silhouette"></div>
+                <div class="seat-silhouette"></div>
+                <div class="seat-silhouette"></div>
+                <div class="seat-silhouette"></div>
+                <div class="seat-silhouette"></div>
+            </div>
+        </div>
+
+        <div class="fixed bottom-8 right-8 z-50">
+            <a href="page7.html" id="next-btn" class="group flex items-center gap-3 bg-pink-100/60 backdrop-blur-md px-6 py-3 rounded-full border border-pink-300/30 hover:bg-pink-200 transition-all pointer-cursor opacity-0">
+                <span class="text-pink-600 font-bold tracking-wider">Next Scene</span>
+                <i class="fas fa-arrow-right text-pink-600 group-hover:translate-x-1 transition-transform"></i>
+            </a>
+        </div>
+    </main>
+
+    <script src="global.js?v=2"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            initProjectorDust();
+
+            const tl = gsap.timeline({ delay: 0.5 });
+
+            // Grand Premiere Title Fades In
+            tl.to('#cinema-title', { opacity: 1, duration: 1.2, ease: "power2.out" })
+              
+              // Open Velvet Curtains
+              .call(() => {
+                  document.getElementById('screen-container').classList.add('curtain-open');
+              })
+              .to('#projector-beam', { opacity: 1, duration: 1.5 }, "+=0.5");
+
+            // Cinematic text transitions
+            const scenes = [
+                { id: '#scene1', in: 1.5, out: 0.5, delay: 1 },
+                { id: '#scene2', in: 1.5, out: 0.5, delay: 1 },
+                { id: '#scene3', in: 2, out: 0.5, delay: 1.5 },
+                { id: '#scene4', in: 2, out: 0.5, delay: 1.5 },
+                { id: '#scene5', in: 2, out: 0.5, delay: 1.5 }
+            ];
+
+            scenes.forEach(scene => {
+                tl.to(scene.id, { 
+                    opacity: 1, 
+                    scale: 1, 
+                    filter: "blur(0px)", 
+                    duration: scene.in,
+                    ease: "power2.out"
+                })
+                .to(scene.id, { 
+                    opacity: 0, 
+                    scale: 1.1, 
+                    filter: "blur(10px)", 
+                    duration: scene.out, 
+                    ease: "power2.in"
+                }, `+=${scene.delay}`);
+            });
+
+            // Final starring scene zoom
+            tl.to('#scene-final', { 
+                opacity: 1, 
+                scale: 1.05, 
+                filter: "blur(0px)", 
+                duration: 2.2,
+                ease: "power2.out"
+            })
+            .to('#next-btn', { opacity: 1, duration: 1 }, "+=0.8");
+        });
+
+        // Floating projector beam dust particles
+        function initProjectorDust() {
+            const canvas = document.getElementById('projector-dust');
+            const ctx = canvas.getContext('2d');
+            let dust = [];
+
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            class DustParticle {
+                constructor() {
+                    this.reset();
+                }
+                reset() {
+                    // Position mostly within the projector cone (center of viewport basically)
+                    this.x = (Math.random() - 0.5) * (canvas.width * 0.75) + canvas.width/2;
+                    this.y = Math.random() * canvas.height;
+                    this.radius = Math.random() * 1.5 + 0.5;
+                    this.speedY = Math.random() * 0.3 + 0.1;
+                    this.speedX = Math.random() * 0.2 - 0.1;
+                    // Sparkle and flicker
+                    this.alpha = Math.random() * 0.4 + 0.1;
+                    this.flickerSpeed = Math.random() * 0.02 + 0.01;
+                }
+                update() {
+                    this.y += this.speedY;
+                    this.x += this.speedX;
+                    this.alpha += this.flickerSpeed;
+                    
+                    // Keep alpha inside boundaries
+                    if (this.alpha > 0.55 || this.alpha < 0.1) {
+                        this.flickerSpeed *= -1;
+                    }
+
+                    // Reset when out of viewport
+                    if (this.y > canvas.height || this.x < 0 || this.x > canvas.width) {
+                        this.reset();
+                        this.y = 0; // Restart top
+                    }
+                }
+                draw() {
+                    ctx.save();
+                    ctx.globalAlpha = this.alpha;
+                    ctx.fillStyle = '#ffffff';
+                    
+                    // Glow effect inside projector light
+                    ctx.shadowBlur = 4;
+                    ctx.shadowColor = '#ffffff';
+                    
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            for(let i=0; i<35; i++) {
+                dust.push(new DustParticle());
+                dust[i].y = Math.random() * canvas.height;
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                dust.forEach(d => {
+                    d.update();
+                    d.draw();
+                });
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+    </script>
+</body>
+</html>

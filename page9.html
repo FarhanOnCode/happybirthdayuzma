@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Love Story Game</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="global.css?v=2">
+    <style>
+        #game-container {
+            width: 100%;
+            max-width: 600px;
+            height: 500px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(255, 141, 161, 0.3);
+            border-radius: 30px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(255, 107, 158, 0.1);
+        }
+        #basket {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90px;
+            height: 40px;
+            background: linear-gradient(135deg, #ff6b9e, #ff8da1);
+            border-radius: 0 0 45px 45px;
+            border: 2px solid #ff4d88;
+            box-shadow: 0 5px 15px rgba(255, 107, 158, 0.2), inset 0 0 10px rgba(255,255,255,0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            cursor: pointer;
+            z-index: 10;
+        }
+        .falling-item {
+            position: absolute;
+            font-size: 2rem;
+            pointer-events: none;
+            z-index: 5;
+            filter: drop-shadow(0 4px 8px rgba(255, 107, 158, 0.15));
+        }
+        .message-modal {
+            background: rgba(255, 245, 247, 0.95);
+            backdrop-filter: blur(20px);
+        }
+    </style>
+</head>
+<body class="overflow-hidden flex flex-col justify-center items-center min-h-screen p-4 text-[#4a1525]" style="background: radial-gradient(circle, rgba(255,141,161,0.15) 0%, rgba(255,245,247,1) 80%);">
+    <!-- Magic Cursor -->
+    <div id="magic-cursor" class="magic-cursor"></div>
+    <div id="magic-cursor-follower" class="magic-cursor-follower"></div>
+    <div id="transition-overlay" class="fixed inset-0 bg-[#fff5f7] z-[9999] pointer-events-none opacity-0"></div>
+
+    <main id="content" class="w-full flex flex-col items-center">
+        <h1 class="text-3xl md:text-5xl cinzel text-pink-600 font-bold mb-2 tracking-widest text-center drop-shadow-sm">Collect My Hearts</h1>
+        <p class="text-sm playfair text-pink-600/80 mb-6 italic text-center font-semibold">Move the bowl with your mouse or drag your finger to catch the pink hearts!</p>
+
+        <!-- Game Screen -->
+        <div id="game-container">
+            <!-- Score & Level UI -->
+            <div class="absolute top-4 left-6 flex gap-6 text-sm cinzel text-pink-600 font-bold z-20">
+                <div>Score: <span id="score">0</span></div>
+                <div>Level: <span id="level">1</span></div>
+            </div>
+
+            <!-- Heart Basket -->
+            <div id="basket"><i class="fas fa-shopping-basket text-white"></i></div>
+        </div>
+
+        <!-- Level Unlock Modal -->
+        <div id="unlock-modal" class="message-modal fixed inset-0 z-[1000] flex items-center justify-center hidden opacity-0 transition-opacity duration-500">
+            <div class="relative z-10 w-96 p-8 bg-gradient-to-br from-[#fff0f3] to-[#ffe5ec] rounded-3xl border border-pink-400/30 text-center max-w-md transform scale-50 transition-transform duration-500 shadow-lg">
+                <i class="fas fa-gift text-pink-500 text-5xl mb-4 animate-bounce"></i>
+                <h3 class="cinzel text-2xl text-pink-500 font-bold mb-2" id="unlock-level-title">Level 1 Complete!</h3>
+                <h4 class="text-lg text-pink-600 font-semibold mb-4 cinzel">A Romantic Note Unlocked:</h4>
+                <p id="unlock-message" class="playfair italic text-gray-700 text-base leading-relaxed mb-8">"This is a placeholder message."</p>
+                <button class="px-8 py-3 bg-pink-500 hover:bg-pink-400 text-white font-bold rounded-full transition-all pointer-cursor glow-pink" onclick="closeModal()">Continue Game</button>
+            </div>
+        </div>
+
+        <div class="fixed bottom-8 right-8 z-50">
+            <a href="page10.html" id="next-btn" class="group flex items-center gap-3 bg-pink-100/50 backdrop-blur-md px-6 py-3 rounded-full border border-pink-300/30 hover:bg-pink-200 transition-all pointer-cursor text-pink-600">
+                <span class="text-pink-600 font-medium tracking-wider">Catch Hearts</span>
+                <i class="fas fa-arrow-right text-pink-600 group-hover:translate-x-1 transition-transform"></i>
+            </a>
+        </div>
+    </main>
+
+    <!-- Global Scripts -->
+    <script src="global.js?v=2"></script>
+    <script>
+        let score = 0;
+        let level = 1;
+        let gameActive = true;
+        let itemSpeed = 4;
+        let spawnInterval = 1000;
+        let spawnTimer;
+        let animationFrameId;
+        const activeItems = [];
+
+        const gameContainer = document.getElementById('game-container');
+        const basket = document.getElementById('basket');
+        const scoreEl = document.getElementById('score');
+        const levelEl = document.getElementById('level');
+
+        const loveNotes = {
+            1: "With you, my days are brighter, my laughs are louder, and my heart is fuller. Catching these hearts represents how I'm catching every dream of us.",
+            2: "Even the darkest day becomes a romantic song when you are by my side. You are the gravity to my universe, holding all my thoughts together.",
+            3: "If my love for you was measured, it would exceed the number of stars in the night sky. Level 3 complete, but our love story goes to infinity!"
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initControls();
+            startGame();
+        });
+
+        function initControls() {
+            // Mouse Movement
+            gameContainer.addEventListener('mousemove', (e) => {
+                if (!gameActive) return;
+                const rect = gameContainer.getBoundingClientRect();
+                const relativeX = e.clientX - rect.left;
+                moveBasket(relativeX);
+            });
+
+            // Touch Movement
+            gameContainer.addEventListener('touchmove', (e) => {
+                if (!gameActive) return;
+                const rect = gameContainer.getBoundingClientRect();
+                const relativeX = e.touches[0].clientX - rect.left;
+                moveBasket(relativeX);
+                e.preventDefault();
+            }, { passive: false });
+        }
+
+        function moveBasket(x) {
+            const containerWidth = gameContainer.clientWidth;
+            const basketWidth = basket.clientWidth;
+            // Clamp basket within container boundaries
+            let finalX = Math.max(basketWidth / 2, Math.min(containerWidth - basketWidth / 2, x));
+            basket.style.left = finalX + 'px';
+        }
+
+        function startGame() {
+            gameActive = true;
+            spawnTimer = setInterval(spawnItem, spawnInterval);
+            animationFrameId = requestAnimationFrame(updateGame);
+        }
+
+        function spawnItem() {
+            if (!gameActive) return;
+
+            const isBroken = Math.random() > 0.7; // 30% chance for broken hearts
+            const item = document.createElement('div');
+            item.className = 'falling-item';
+            item.innerHTML = isBroken ? '<i class="fas fa-heart-broken text-purple-400"></i>' : '<i class="fas fa-heart text-pink-500"></i>';
+            item.dataset.type = isBroken ? 'broken' : 'healthy';
+
+            const x = Math.random() * (gameContainer.clientWidth - 40) + 20;
+            item.style.left = x + 'px';
+            item.style.top = '-40px';
+
+            gameContainer.appendChild(item);
+            activeItems.push({
+                el: item,
+                y: -40,
+                x: x,
+                speed: itemSpeed + Math.random() * 2
+            });
+        }
+
+        function updateGame() {
+            if (!gameActive) return;
+
+            const basketRect = basket.getBoundingClientRect();
+            const containerRect = gameContainer.getBoundingClientRect();
+
+            for (let i = activeItems.length - 1; i >= 0; i--) {
+                const item = activeItems[i];
+                item.y += item.speed;
+                item.el.style.top = item.y + 'px';
+
+                // Check collision
+                const itemRect = item.el.getBoundingClientRect();
+
+                if (
+                    itemRect.bottom >= basketRect.top &&
+                    itemRect.top <= basketRect.bottom &&
+                    itemRect.right >= basketRect.left &&
+                    itemRect.left <= basketRect.right
+                ) {
+                    // Collision detected
+                    if (item.dataset.type === 'healthy') {
+                        score += 2;
+                        scoreEl.innerText = score;
+                        checkLevelUps();
+                    } else {
+                        score = Math.max(0, score - 5);
+                        scoreEl.innerText = score;
+                        createSparkle(item.el, '💔');
+                    }
+                    
+                    item.el.remove();
+                    activeItems.splice(i, 1);
+                    continue;
+                }
+
+                // Out of boundaries
+                if (item.y > gameContainer.clientHeight) {
+                    item.el.remove();
+                    activeItems.splice(i, 1);
+                }
+            }
+
+            animationFrameId = requestAnimationFrame(updateGame);
+        }
+
+        function checkLevelUps() {
+            if (score >= 10 && level === 1) {
+                unlockLevel(2);
+            } else if (score >= 25 && level === 2) {
+                unlockLevel(3);
+            }
+        }
+
+        function unlockLevel(nextLvl) {
+            gameActive = false;
+            clearInterval(spawnTimer);
+            cancelAnimationFrame(animationFrameId);
+
+            // Clean existing falling items
+            activeItems.forEach(item => item.el.remove());
+            activeItems.length = 0;
+
+            level = nextLvl;
+            levelEl.innerText = level;
+
+            // Update parameters
+            itemSpeed += 1.5;
+            spawnInterval = Math.max(500, spawnInterval - 200);
+
+            // Display unlocked note
+            const modal = document.getElementById('unlock-modal');
+            const noteIndex = nextLvl - 1;
+            document.getElementById('unlock-level-title').innerText = `Level ${noteIndex} Complete!`;
+            document.getElementById('unlock-message').innerText = loveNotes[noteIndex];
+            modal.classList.remove('hidden');
+
+            gsap.to(modal, { opacity: 1, duration: 0.4 });
+            gsap.to(modal.querySelector('.relative'), { scale: 1, duration: 0.6, ease: "back.out(1.5)" });
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('unlock-modal');
+            gsap.to(modal.querySelector('.relative'), { scale: 0.5, duration: 0.4, ease: "back.in(1.5)" });
+            gsap.to(modal, {
+                opacity: 0,
+                duration: 0.4,
+                onComplete: () => {
+                    modal.classList.add('hidden');
+                    // Resume game
+                    startGame();
+                }
+            });
+        }
+
+        function createSparkle(element, content) {
+            const rect = element.getBoundingClientRect();
+            const span = document.createElement('span');
+            span.className = 'fixed text-red-500 font-bold z-50 pointer-events-none text-xl';
+            span.innerText = '-5';
+            span.style.left = rect.left + 'px';
+            span.style.top = rect.top + 'px';
+            document.body.appendChild(span);
+
+            gsap.to(span, {
+                y: '-=100',
+                opacity: 0,
+                duration: 1,
+                onComplete: () => span.remove()
+            });
+        }
+    </script>
+</body>
+</html>

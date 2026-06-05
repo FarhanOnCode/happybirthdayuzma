@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome To My Universe, Uzma</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/typed.js/2.0.12/typed.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/particles.js/2.0.0/particles.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="global.css?v=2">
+    <style>
+        #three-canvas {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .hero-content {
+            position: relative;
+            z-index: 10;
+        }
+        #preloader {
+            background: radial-gradient(circle at center, #0c051f 0%, #03000a 100%);
+        }
+        .heart-loader {
+            width: 100px;
+            height: 100px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23ff6b9e"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>') no-repeat center;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(0.9); opacity: 0.7; }
+            50% { transform: scale(1.1); opacity: 1; filter: drop-shadow(0 0 20px #ff6b9e); }
+            100% { transform: scale(0.9); opacity: 0.7; }
+        }
+        .glass-dark {
+            background: rgba(15, 6, 28, 0.45);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 107, 158, 0.25);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+        }
+        body {
+            background-color: #03000a;
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body class="overflow-hidden text-white bg-[#03000a]">
+    <!-- Magic Cursor -->
+    <div id="magic-cursor" class="magic-cursor"></div>
+    <div id="magic-cursor-follower" class="magic-cursor-follower"></div>
+
+    <div id="transition-overlay" class="fixed inset-0 bg-[#fff5f7] z-[9999] pointer-events-none opacity-0"></div>
+    
+    <!-- Preloader -->
+    <div id="preloader" class="fixed inset-0 z-[10000] flex flex-col items-center justify-center">
+        <div id="particles-js-preloader" class="absolute inset-0 z-0"></div>
+        <div class="z-10 flex flex-col items-center">
+            <div class="heart-loader mb-8"></div>
+            <h2 id="loading-text" class="text-3xl cinzel text-pink-400 tracking-widest text-center drop-shadow-[0_0_12px_rgba(255,107,158,0.4)]">Preparing Something Special For Uzma...</h2>
+            <button id="enter-btn" class="hidden mt-8 px-10 py-4 border border-pink-400 text-pink-400 rounded-full text-xl hover:bg-pink-500/20 transition-all font-semibold tracking-wider glow-pink">Tap To Enter My Heart</button>
+        </div>
+    </div>
+
+    <main id="content" class="relative w-screen h-screen overflow-hidden">
+        <canvas id="three-canvas"></canvas>
+        
+        <div class="hero-content h-full flex flex-col items-center justify-center text-center px-4 pt-20">
+            <h1 class="text-6xl md:text-8xl cinzel font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-purple-600 mb-6 drop-shadow-2xl opacity-0" id="hero-title">Happy Birthday Uzma</h1>
+            
+            <div class="h-20 flex items-center justify-center">
+                <span id="typed-text" class="text-2xl md:text-4xl playfair text-pink-400 italic drop-shadow-[0_0_8px_rgba(255,107,158,0.3)]"></span>
+            </div>
+
+            <div id="countdown" class="mt-12 glass-dark p-8 rounded-3xl flex gap-6 opacity-0 translate-y-10 border border-pink-300/30">
+                <div class="flex flex-col items-center">
+                    <span id="cd-days" class="text-5xl font-bold text-pink-300 drop-shadow-[0_0_8px_rgba(255,107,158,0.3)] mb-2">00</span>
+                    <span class="text-sm text-pink-400 tracking-widest uppercase">Days</span>
+                </div>
+                <span class="text-4xl text-pink-400/50">:</span>
+                <div class="flex flex-col items-center">
+                    <span id="cd-hours" class="text-5xl font-bold text-pink-300 drop-shadow-[0_0_8px_rgba(255,107,158,0.3)] mb-2">00</span>
+                    <span class="text-sm text-pink-400 tracking-widest uppercase">Hours</span>
+                </div>
+                <span class="text-4xl text-pink-400/50">:</span>
+                <div class="flex flex-col items-center">
+                    <span id="cd-mins" class="text-5xl font-bold text-pink-300 drop-shadow-[0_0_8px_rgba(255,107,158,0.3)] mb-2">00</span>
+                    <span class="text-sm text-pink-400 tracking-widest uppercase">Mins</span>
+                </div>
+                <span class="text-4xl text-pink-400/50">:</span>
+                <div class="flex flex-col items-center">
+                    <span id="cd-secs" class="text-5xl font-bold text-pink-300 drop-shadow-[0_0_8px_rgba(255,107,158,0.3)] mb-2">00</span>
+                    <span class="text-sm text-pink-400 tracking-widest uppercase">Secs</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="fixed bottom-8 right-8 z-50">
+        <a href="page2.html" id="next-btn" class="hidden group flex items-center gap-3 bg-pink-950/40 backdrop-blur-md px-6 py-3 rounded-full border border-pink-500/30 hover:bg-pink-900/50 transition-all opacity-0 pointer-events-none">
+            <span class="text-pink-300 font-medium tracking-wider">Open Your Gift</span>
+            <i class="fas fa-arrow-right text-pink-300 group-hover:translate-x-1 transition-transform"></i>
+        </a>
+    </div>
+
+    <!-- Music Player Hidden -->
+    <audio id="bg-music" loop>
+        <source src="https://www.bensound.com/bensound-music/bensound-romantic.mp3" type="audio/mpeg">
+    </audio>
+
+    <script src="global.js?v=2"></script>
+    <script>
+        // Preloader Logic
+        document.addEventListener('DOMContentLoaded', () => {
+            // Particles for preloader
+            particlesJS("particles-js-preloader", {
+                "particles": {
+                    "number": { "value": 80, "density": { "enable": true, "value_area": 800 } },
+                    "color": { "value": ["#ff6b9e", "#b388ff", "#ffffff"] },
+                    "shape": { "type": "circle" },
+                    "opacity": { "value": 0.5, "random": true },
+                    "size": { "value": 3, "random": true },
+                    "move": { "enable": true, "speed": 1, "direction": "top", "out_mode": "out" }
+                },
+                "interactivity": { "events": { "onhover": { "enable": false } } }
+            });
+
+            setTimeout(() => {
+                document.getElementById('loading-text').style.display = 'none';
+                const enterBtn = document.getElementById('enter-btn');
+                enterBtn.style.display = 'block';
+                gsap.from(enterBtn, { y: 20, opacity: 0, duration: 1 });
+            }, 3000);
+
+            document.getElementById('enter-btn').addEventListener('click', () => {
+                playMusic();
+                gsap.to('#preloader', { 
+                    opacity: 0, 
+                    duration: 1.5, 
+                    onComplete: () => {
+                        document.getElementById('preloader').remove();
+                        startHeroAnimations();
+                    } 
+                });
+            });
+        });
+
+        // 3D Galaxy Background
+        let scene, camera, renderer, stars, hearts = [];
+        
+        function initThree() {
+            const canvas = document.getElementById('three-canvas');
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            
+            renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: false, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            renderer.setClearColor(0x03000a, 1);
+
+            // Create Stars
+            const starGeometry = new THREE.BufferGeometry();
+            const starMaterial = new THREE.PointsMaterial({ color: 0xffffff, size: 0.1 });
+            const starVertices = [];
+            for(let i = 0; i < 5000; i++) {
+                const x = (Math.random() - 0.5) * 2000;
+                const y = (Math.random() - 0.5) * 2000;
+                const z = (Math.random() - 0.5) * 2000;
+                starVertices.push(x, y, z);
+            }
+            starGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starVertices, 3));
+            stars = new THREE.Points(starGeometry, starMaterial);
+            scene.add(stars);
+
+            // Shooting Stars Group
+            const shootingStarCount = 8;
+            const shootingStars = [];
+            const lineMaterial = new THREE.LineBasicMaterial({
+                color: 0xffb3c1,
+                transparent: true,
+                opacity: 0.8
+            });
+
+            for(let i = 0; i < shootingStarCount; i++) {
+                const geometry = new THREE.BufferGeometry();
+                const points = [];
+                points.push(new THREE.Vector3(0, 0, 0));
+                points.push(new THREE.Vector3(-15, -15, 0)); // trails pointing diagonally
+                geometry.setFromPoints(points);
+                
+                const line = new THREE.Line(geometry, lineMaterial.clone());
+                resetShootingStar(line);
+                scene.add(line);
+                
+                shootingStars.push({
+                    mesh: line,
+                    speed: Math.random() * 2 + 1.5,
+                    dx: 1.5,
+                    dy: 1.5,
+                    active: Math.random() > 0.4
+                });
+            }
+
+            function resetShootingStar(line) {
+                line.position.x = (Math.random() - 0.5) * 800 + 200;
+                line.position.y = (Math.random() - 0.5) * 400 + 200;
+                line.position.z = (Math.random() - 0.5) * 200 - 100;
+                line.material.opacity = Math.random() * 0.5 + 0.5;
+            }
+
+            // Floating Hearts Texture (Drawn Canvas vector heart path)
+            const heartCanvas = document.createElement('canvas');
+            heartCanvas.width = 64; heartCanvas.height = 64;
+            const ctx = heartCanvas.getContext('2d');
+            ctx.fillStyle = '#ff8da1';
+            ctx.beginPath();
+            ctx.moveTo(32, 20);
+            ctx.bezierCurveTo(32, 12, 44, 4, 52, 16);
+            ctx.bezierCurveTo(60, 28, 48, 44, 32, 56);
+            ctx.bezierCurveTo(16, 44, 4, 28, 12, 16);
+            ctx.bezierCurveTo(20, 4, 32, 12, 32, 20);
+            ctx.fill();
+            const heartTexture = new THREE.CanvasTexture(heartCanvas);
+
+            for(let i=0; i<50; i++) {
+                const material = new THREE.SpriteMaterial({ map: heartTexture, opacity: Math.random() * 0.5 + 0.3 });
+                const sprite = new THREE.Sprite(material);
+                sprite.position.set((Math.random() - 0.5) * 100, (Math.random() - 0.5) * 100, (Math.random() - 0.5) * 100);
+                sprite.scale.set(2, 2, 1);
+                hearts.push({
+                    sprite: sprite,
+                    speedY: Math.random() * 0.05 + 0.02,
+                    speedRot: Math.random() * 0.02 - 0.01
+                });
+                scene.add(sprite);
+            }
+
+            camera.position.z = 50;
+
+            // Parallax based on mouse
+            let mouseX = 0;
+            let mouseY = 0;
+            document.addEventListener('mousemove', (e) => {
+                mouseX = (e.clientX - window.innerWidth / 2) * 0.08;
+                mouseY = (e.clientY - window.innerHeight / 2) * 0.08;
+            });
+
+            function animate() {
+                requestAnimationFrame(animate);
+                stars.rotation.y += 0.0006;
+                stars.rotation.x += 0.0003;
+
+                camera.position.x += (mouseX - camera.position.x) * 0.05;
+                camera.position.y += (-mouseY - camera.position.y) * 0.05;
+                camera.lookAt(scene.position);
+
+                hearts.forEach(h => {
+                    h.sprite.position.y += h.speedY;
+                    h.sprite.material.rotation += h.speedRot;
+                    if(h.sprite.position.y > 50) h.sprite.position.y = -50;
+                });
+
+                shootingStars.forEach(s => {
+                    if (s.active) {
+                        s.mesh.position.x -= s.speed * s.dx;
+                        s.mesh.position.y -= s.speed * s.dy;
+                        s.mesh.material.opacity -= 0.008;
+                        
+                        if (s.mesh.position.y < -300 || s.mesh.position.x < -400 || s.mesh.material.opacity <= 0) {
+                            resetShootingStar(s.mesh);
+                            s.speed = Math.random() * 2 + 1.5;
+                            s.active = false;
+                            setTimeout(() => { s.active = true; }, Math.random() * 3000);
+                        }
+                    }
+                });
+
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+
+        function startHeroAnimations() {
+            initThree();
+
+            gsap.to('#hero-title', { opacity: 1, y: 0, duration: 2, ease: "power3.out" });
+
+            setTimeout(() => {
+                new Typed('#typed-text', {
+                    strings: ['You Are The Most Beautiful Chapter Of My Life', 'My Universe Revolves Around You', 'Happy Birthday, My Love'],
+                    typeSpeed: 50,
+                    backSpeed: 30,
+                    loop: false,
+                    showCursor: false,
+                    onComplete: () => {
+                        gsap.to('#countdown', { opacity: 1, y: 0, duration: 1.5, ease: "back.out(1.7)" });
+                        
+                        const nextBtn = document.getElementById('next-btn');
+                        nextBtn.classList.remove('hidden');
+                        gsap.to(nextBtn, { opacity: 1, pointerEvents: 'auto', duration: 1, delay: 1 });
+                    }
+                });
+            }, 1000);
+
+            // Countdown Logic
+            const targetDate = new Date();
+            targetDate.setMonth(5); // June (0-indexed)
+            targetDate.setDate(6);
+            targetDate.setHours(0, 0, 0, 0);
+            
+            // If it's already past June 6th this year, set to next year
+            if (new Date() > targetDate) {
+                targetDate.setFullYear(targetDate.getFullYear() + 1);
+            }
+
+            setInterval(() => {
+                const now = new Date().getTime();
+                const distance = targetDate.getTime() - now;
+
+                if(distance < 0) return; // Wait for midnight surprise logic
+
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                document.getElementById("cd-days").innerText = days.toString().padStart(2, '0');
+                document.getElementById("cd-hours").innerText = hours.toString().padStart(2, '0');
+                document.getElementById("cd-mins").innerText = minutes.toString().padStart(2, '0');
+                document.getElementById("cd-secs").innerText = seconds.toString().padStart(2, '0');
+            }, 1000);
+        }
+    </script>
+</body>
+</html>

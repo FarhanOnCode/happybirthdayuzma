@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>100 Reasons Why I Love You</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="global.css?v=2">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Playfair+Display:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+    <style>
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 24px;
+            padding: 40px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .flip-card {
+            background-color: transparent;
+            width: 100%;
+            height: 220px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+        }
+
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .flip-card-front {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 2px solid rgba(255, 141, 161, 0.3);
+            color: #ff6b9e;
+            font-family: 'Cinzel', serif;
+            font-size: 2.2rem;
+            font-weight: 800;
+            box-shadow: 
+                inset 0 0 15px rgba(255, 141, 161, 0.1),
+                0 8px 32px 0 rgba(255, 141, 161, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        /* 3D hover tilt */
+        .flip-card:hover .flip-card-front {
+            border-color: rgba(255, 107, 158, 0.6);
+            box-shadow: 
+                0 15px 30px rgba(255, 107, 158, 0.2),
+                inset 0 0 20px rgba(255, 107, 158, 0.15);
+            transform: translateY(-5px);
+        }
+
+        .flip-card-back {
+            background: linear-gradient(135deg, #ff8da1 0%, #ff6b9e 100%);
+            color: white;
+            transform: rotateY(180deg);
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 15px 30px rgba(255, 107, 158, 0.3);
+        }
+
+        /* Parallax Background */
+        .garden-bg {
+            background: radial-gradient(circle at center, rgba(255, 245, 247, 0.95) 0%, rgba(255, 220, 228, 0.95) 100%);
+        }
+
+        #progress {
+            position: fixed;
+            top: 0; left: 0; height: 5px; background: linear-gradient(to right, #ff6b9e, #b388ff); width: 0%; z-index: 1000;
+        }
+
+        .premium-title {
+            text-shadow: 0 4px 10px rgba(255, 107, 158, 0.15);
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden text-[#4a1525] garden-bg">
+    <!-- Magic Cursor -->
+    <div id="magic-cursor" class="magic-cursor"></div>
+    <div id="magic-cursor-follower" class="magic-cursor-follower"></div>
+    <div id="transition-overlay" class="fixed inset-0 bg-[#fff5f7] z-[9999] pointer-events-none opacity-0"></div>
+
+    <div id="progress"></div>
+
+    <main id="content" class="relative w-full min-h-screen pb-32">
+        <!-- Floating Canvas Blossoms & Hearts Backdrop -->
+        <canvas id="blossom-canvas" class="fixed inset-0 pointer-events-none -z-10"></canvas>
+
+        <div class="text-center pt-24 pb-12 px-6">
+            <h1 class="text-5xl md:text-7xl cinzel text-pink-600 mb-4 font-bold premium-title" data-aos="fade-down">100 Reasons Why I Love You</h1>
+            <p class="text-xl playfair text-pink-900 font-semibold" data-aos="fade-up" data-aos-delay="200">Tap the cards to bloom my feelings for you...</p>
+        </div>
+
+        <div class="grid-container" id="cards-container">
+            <!-- Dynamic cards inject here -->
+        </div>
+        
+        <div class="fixed bottom-8 right-8 z-50">
+            <a href="page4.html" id="next-btn" class="group flex items-center gap-3 bg-pink-100/60 backdrop-blur-md px-6 py-3 rounded-full border border-pink-300/30 hover:bg-pink-200 transition-all pointer-cursor">
+                <span class="text-pink-600 font-bold tracking-wider">Our Memories</span>
+                <i class="fas fa-arrow-right text-pink-600 group-hover:translate-x-1 transition-transform"></i>
+            </a>
+        </div>
+    </main>
+
+    <script src="global.js?v=2"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            initBlossomCanvas();
+            renderCards();
+
+            // Scroll Progress
+            window.addEventListener('scroll', () => {
+                const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+                const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                const scrolled = (winScroll / height) * 100;
+                document.getElementById('progress').style.width = scrolled + "%";
+            });
+        });
+
+        // Floating blossom backdrop
+        function initBlossomCanvas() {
+            const canvas = document.getElementById('blossom-canvas');
+            const ctx = canvas.getContext('2d');
+            let items = [];
+
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            class FloatingItem {
+                constructor() {
+                    this.reset();
+                }
+                reset() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = -20;
+                    this.size = Math.random() * 8 + 4;
+                    this.speedY = Math.random() * 0.8 + 0.4;
+                    this.speedX = Math.random() * 0.6 - 0.3;
+                    this.alpha = Math.random() * 0.5 + 0.1;
+                    this.rotation = Math.random() * Math.PI;
+                    this.rotSpeed = Math.random() * 0.02 - 0.01;
+                    this.type = Math.random() > 0.4 ? 'petal' : 'heart';
+                }
+                update() {
+                    this.y += this.speedY;
+                    this.x += this.speedX;
+                    this.rotation += this.rotSpeed;
+                    if (this.y > canvas.height + 20 || this.x < -20 || this.x > canvas.width + 20) {
+                        this.reset();
+                    }
+                }
+                draw() {
+                    ctx.save();
+                    ctx.globalAlpha = this.alpha;
+                    ctx.translate(this.x, this.y);
+                    ctx.rotate(this.rotation);
+                    ctx.fillStyle = '#ff8da1';
+                    
+                    if (this.type === 'heart') {
+                        ctx.beginPath();
+                        ctx.moveTo(0, 0);
+                        ctx.bezierCurveTo(0, -this.size/2, this.size/2, -this.size, this.size, -this.size/2);
+                        ctx.bezierCurveTo(this.size, this.size/2, 0, this.size, 0, this.size * 1.3);
+                        ctx.bezierCurveTo(0, this.size, -this.size, this.size/2, -this.size, -this.size/2);
+                        ctx.bezierCurveTo(-this.size/2, -this.size, 0, -this.size/2, 0, 0);
+                        ctx.fill();
+                    } else {
+                        // Petal
+                        ctx.beginPath();
+                        ctx.ellipse(0, 0, this.size, this.size/2, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                }
+            }
+
+            for(let i=0; i<30; i++) {
+                items.push(new FloatingItem());
+                items[i].y = Math.random() * canvas.height; // Scatter initially
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                items.forEach(item => {
+                    item.update();
+                    item.draw();
+                });
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        // Render Reasons list
+        function renderCards() {
+            const reasons = [
+                "Your beautiful smile", "Your kind heart", "The way you look at me", "Your contagious laugh", "Your sparkling eyes",
+                "How you understand me without words", "Your endless patience", "Your cute voice", "How you support my dreams", "Your warm hugs",
+                "Your gorgeous cooking", "The way you play with your hair", "Your sense of humor", "How you make me want to be better", "Your intelligence",
+                "Your passion for life", "How you remember little details", "Your gentle touch", "Your loyalty", "The way you say my name",
+                "Your beautiful soul", "How we can talk for hours", "Comfortable silences with you", "Your strength", "Your forgiveness",
+                "How you make every day special", "Your optimism", "Your cute sneezes", "How you care for others", "Your beautiful mind",
+                "Your warm embrace", "The cute faces you make", "Your dedication to us", "How you handle my madness", "Your sweet goodnights",
+                "The safety I feel with you", "How you make home a feeling", "Your beautiful integrity", "Your sparkling laughter", "Your creative ideas",
+                "Your comforting warmth", "The little jokes we share", "Your gorgeous style", "The quiet walks we take", "Your endless support"
+            ];
+            
+            // Generate full 100
+            while(reasons.length < 100) {
+                reasons.push("Reason " + (reasons.length + 1) + ": I just love you more and more, unconditionally.");
+            }
+
+            const container = document.getElementById('cards-container');
+            
+            reasons.forEach((reason, index) => {
+                const isEasterEgg = index === 42; 
+                const card = document.createElement('div');
+                card.className = 'flip-card';
+                card.setAttribute('data-aos', 'zoom-in');
+                card.setAttribute('data-aos-delay', (index % 8) * 30);
+                
+                let backContent = isEasterEgg 
+                    ? `<div class="flex flex-col items-center justify-center gap-2 text-yellow-300 font-bold text-center">
+                        <i class="fas fa-star text-2xl animate-spin" style="animation-duration: 4s;"></i>
+                        <span>Easter Egg!<br>You hold my heart forever.</span>
+                       </div>` 
+                    : reason;
+
+                card.innerHTML = `
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            ${index + 1}
+                        </div>
+                        <div class="flip-card-back">
+                            ${backContent}
+                        </div>
+                    </div>
+                `;
+                
+                card.addEventListener('click', function() {
+                    const inner = this.querySelector('.flip-card-inner');
+                    this.classList.toggle('flipped');
+                    
+                    if (this.classList.contains('flipped')) {
+                        createSparks(this);
+                    }
+                });
+
+                container.appendChild(card);
+            });
+        }
+
+        // Particle sparks on flip
+        function createSparks(element) {
+            const rect = element.getBoundingClientRect();
+            const colors = ['#ff6b9e', '#ffd700', '#b388ff'];
+            for(let i=0; i<12; i++) {
+                const spark = document.createElement('div');
+                spark.className = 'fixed pointer-events-none z-[999]';
+                spark.innerHTML = '<i class="fas fa-heart text-xs"></i>';
+                spark.style.color = colors[Math.floor(Math.random() * colors.length)];
+                spark.style.left = (rect.left + rect.width/2) + 'px';
+                spark.style.top = (rect.top + rect.height/2) + 'px';
+                document.body.appendChild(spark);
+
+                gsap.to(spark, {
+                    x: "+=" + (Math.random() * 120 - 60),
+                    y: "-=" + (Math.random() * 120),
+                    opacity: 0,
+                    scale: Math.random() * 1.5 + 0.5,
+                    rotation: Math.random() * 360,
+                    duration: 1 + Math.random(),
+                    onComplete: () => spark.remove()
+                });
+            }
+        }
+    </script>
+</body>
+</html>

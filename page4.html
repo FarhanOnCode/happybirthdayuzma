@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Memory Voyage</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/Draggable.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="global.css?v=2">
+    <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cinzel:wght@600;800&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet">
+    <style>
+        .parchment-bg {
+            background-color: #f6efe2;
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(253, 245, 230, 0.3) 0%, rgba(210, 180, 130, 0.4) 100%),
+                url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 100 100"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" result="noise"/><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.06 0"/></filter><rect width="100" height="100" filter="url(%23rough)" fill="transparent"/></svg>');
+        }
+        
+        .compass-rim {
+            box-shadow: 
+                0 20px 50px rgba(139, 90, 43, 0.25),
+                inset 0 0 30px rgba(0,0,0,0.2),
+                inset 0 0 15px rgba(212, 175, 55, 0.4);
+            border: 8px solid #b8860b;
+        }
+
+        .map-node {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(8px);
+            border: 2px solid rgba(139, 90, 43, 0.3);
+        }
+
+        .map-node:hover, .map-node.active {
+            transform: scale(1.15);
+            box-shadow: 0 0 25px var(--glow-color, rgba(255, 107, 158, 0.6));
+            border-color: var(--border-color, #ff6b9e);
+            background: var(--bg-hover, rgba(255, 107, 158, 0.1));
+        }
+
+        .handwritten {
+            font-family: 'Alex Brush', cursive;
+            font-size: 2.3rem;
+            line-height: 1.4;
+            color: #3d2514;
+        }
+
+        /* Pocket Watch Modal */
+        .watch-overlay {
+            background: rgba(43, 28, 17, 0.75);
+            backdrop-filter: blur(16px);
+        }
+
+        .watch-case {
+            background: radial-gradient(circle, #e6b800 0%, #996600 100%);
+            border: 12px solid #7a5200;
+            box-shadow: 
+                0 30px 60px rgba(0,0,0,0.5),
+                inset 0 0 20px rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            width: 450px;
+            height: 450px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .watch-lid {
+            position: absolute;
+            top: 0;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(135deg, #d4af37, #aa8010);
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.3);
+            z-index: 30;
+            transition: transform 1.2s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+
+        .watch-lid-left {
+            left: 0;
+            border-right: 1px solid #7a5200;
+            border-top-left-radius: 225px;
+            border-bottom-left-radius: 225px;
+            transform-origin: left center;
+        }
+
+        .watch-lid-right {
+            right: 0;
+            border-left: 1px solid #7a5200;
+            border-top-right-radius: 225px;
+            border-bottom-right-radius: 225px;
+            transform-origin: right center;
+        }
+
+        .watch-modal.open .watch-lid-left {
+            transform: rotateY(-110deg);
+        }
+
+        .watch-modal.open .watch-lid-right {
+            transform: rotateY(110deg);
+        }
+
+        .watch-face {
+            background: #fdfaf2;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            position: relative;
+            z-index: 10;
+            border: 8px solid #593c00;
+            display: flex;
+            flex-col: true;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.25);
+            padding: 40px;
+        }
+
+        .watch-crown {
+            width: 50px;
+            height: 25px;
+            background: #996600;
+            border: 2px solid #593c00;
+            position: absolute;
+            top: -24px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 5px 5px 0 0;
+            z-index: 5;
+        }
+
+        .watch-loop {
+            width: 80px;
+            height: 80px;
+            border: 8px solid #996600;
+            border-radius: 50%;
+            position: absolute;
+            top: -75px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 4;
+        }
+
+        .parallax-layer {
+            transition: transform 0.1s ease-out;
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden text-[#4a1525] parchment-bg">
+    <!-- Magic Cursor -->
+    <div id="magic-cursor" class="magic-cursor"></div>
+    <div id="magic-cursor-follower" class="magic-cursor-follower"></div>
+    <div id="transition-overlay" class="fixed inset-0 bg-[#fff5f7] z-[9999] pointer-events-none opacity-0"></div>
+
+    <main id="content" class="relative w-full min-h-screen pb-40">
+        <!-- Floating Canvas Dust particles -->
+        <canvas id="dust-canvas" class="fixed inset-0 pointer-events-none -z-10"></canvas>
+
+        <div class="max-w-6xl mx-auto px-6 pt-20 pb-8 text-center">
+            <h1 class="text-4xl md:text-6xl cinzel font-bold text-amber-900 mb-4 tracking-wider" data-aos="fade-down">The Time-Traveler's Compass</h1>
+            <p class="text-lg playfair text-amber-800/80 italic font-semibold" data-aos="fade-up" data-aos-delay="200">Point the golden compass or click the constellations to unlock our sweet memory book...</p>
+        </div>
+
+        <!-- Main Workspace -->
+        <div class="max-w-6xl mx-auto px-6 flex flex-col lg:flex-row items-center justify-center gap-16 mt-8">
+            <!-- Left Side: Interactive Compass -->
+            <div class="flex flex-col items-center select-none" data-aos="zoom-in" data-aos-delay="300">
+                <div class="relative w-80 h-80 rounded-full bg-gradient-to-br from-amber-50 to-amber-100 flex items-center justify-center compass-rim" id="compass-face">
+                    <!-- Markings -->
+                    <div class="absolute inset-4 rounded-full border border-dashed border-amber-800/40"></div>
+                    <!-- cardinal directions -->
+                    <span class="absolute top-6 font-bold cinzel text-amber-900 text-lg">JUNE</span>
+                    <span class="absolute right-6 font-bold cinzel text-amber-900 text-lg">JULY</span>
+                    <span class="absolute bottom-6 font-bold cinzel text-amber-900 text-lg">AUG</span>
+                    <span class="absolute left-6 font-bold cinzel text-amber-900 text-lg">SEPT</span>
+                    
+                    <!-- Rim tick marks -->
+                    <div class="absolute inset-0 rounded-full pointer-events-none" style="background: repeating-conic-gradient(from 0deg, transparent 0deg 9deg, #8b5a2b 9deg 10deg); mask-image: radial-gradient(circle, transparent 92%, black 93%); -webkit-mask-image: radial-gradient(circle, transparent 92%, black 93%);"></div>
+
+                    <!-- Needle -->
+                    <div id="compass-needle" class="absolute w-8 h-64 origin-center cursor-grab active:cursor-grabbing flex flex-col items-center justify-center transition-transform duration-300" style="transform: rotate(0deg);">
+                        <!-- Top Pointer -->
+                        <div class="w-0 h-0 border-l-[14px] border-l-transparent border-r-[14px] border-r-transparent border-b-[120px] border-b-red-700 drop-shadow-md"></div>
+                        <!-- Bottom Pointer -->
+                        <div class="w-0 h-0 border-l-[14px] border-l-transparent border-r-[14px] border-r-transparent border-t-[120px] border-t-amber-950 drop-shadow-md"></div>
+                        <!-- Center Cap -->
+                        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-gradient-to-br from-yellow-300 to-amber-600 border border-amber-300 shadow-md"></div>
+                    </div>
+                </div>
+                <div class="mt-6 text-sm cinzel text-amber-900/60 font-semibold uppercase tracking-wider flex items-center gap-2">
+                    <i class="fas fa-hand-pointer animate-pulse text-amber-700"></i> Drag the needle to explore
+                </div>
+            </div>
+
+            <!-- Right Side: The Map Area -->
+            <div class="relative w-full md:w-[600px] h-[450px] border-2 border-amber-800/20 rounded-3xl p-6 bg-amber-50/50 backdrop-blur-sm overflow-hidden flex items-center justify-center" data-aos="zoom-in" data-aos-delay="400">
+                <!-- SVG Connector lines -->
+                <svg id="connector-svg" class="absolute inset-0 w-full h-full pointer-events-none z-0">
+                    <defs>
+                        <linearGradient id="gold-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#b8860b" stop-opacity="0.3"></stop>
+                            <stop offset="50%" stop-color="#ff6b9e" stop-opacity="0.6"></stop>
+                            <stop offset="100%" stop-color="#b8860b" stop-opacity="0.3"></stop>
+                        </linearGradient>
+                    </defs>
+                    <!-- Constellation path -->
+                    <path id="constellation-path" d="" fill="none" stroke="url(#gold-gradient)" stroke-dasharray="8 6" stroke-width="2.5"></path>
+                    <!-- Dynamic stardust path indicator -->
+                    <path id="active-path" d="" fill="none" stroke="#ff6b9e" stroke-width="4" stroke-linecap="round" class="opacity-0"></path>
+                </svg>
+
+                <!-- Floating memory landmarks -->
+                <div class="absolute w-full h-full inset-0 z-10" id="nodes-container">
+                    <!-- Nodes generated dynamically for precise position alignment -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Pocket Watch Memory Display Modal -->
+        <div id="watch-modal" class="watch-overlay fixed inset-0 z-[1000] flex items-center justify-center hidden opacity-0 transition-opacity duration-700">
+            <div class="absolute inset-0 bg-transparent cursor-pointer" onclick="closeWatch()"></div>
+            
+            <div class="relative flex flex-col items-center">
+                <!-- Crown & Loop at the top of the watch -->
+                <div class="watch-loop"></div>
+                <div class="watch-crown"></div>
+
+                <!-- Main Pocket Watch Case -->
+                <div class="watch-case relative transform scale-50 transition-transform duration-700">
+                    <!-- Lids (Close/Open outward) -->
+                    <div class="watch-lid watch-lid-left"></div>
+                    <div class="watch-lid watch-lid-right"></div>
+
+                    <!-- Watch Face (Contents Inside) -->
+                    <div class="watch-face flex flex-col items-center justify-between text-center overflow-hidden">
+                        <!-- Upper Area: Parallax Display -->
+                        <div id="watch-visualizer" class="relative w-full h-40 bg-gradient-to-b from-amber-100/60 to-amber-200/20 rounded-2xl overflow-hidden border border-amber-900/10 flex items-center justify-center">
+                            <!-- Parallax layers dynamically inserted here -->
+                        </div>
+                        
+                        <!-- Middle Area: Journal text -->
+                        <div class="px-2 flex-grow flex flex-col justify-center mt-2 max-h-48 overflow-y-auto">
+                            <span id="watch-date" class="text-xs cinzel font-bold text-amber-900 uppercase tracking-widest">Date</span>
+                            <h3 id="watch-title" class="text-xl cinzel font-extrabold text-amber-950 mt-1 mb-2">Memory Title</h3>
+                            <p id="watch-desc" class="handwritten text-center leading-snug"></p>
+                        </div>
+
+                        <!-- Lower Area: Action close -->
+                        <button class="mb-2 px-5 py-2 border border-amber-900/30 text-amber-900 hover:bg-amber-900/10 rounded-full font-bold cinzel text-xs uppercase tracking-wider transition-all pointer-cursor" onclick="closeWatch()">Close Watch</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="fixed bottom-8 right-8 z-50">
+            <a href="page5.html" id="next-btn" class="group flex items-center gap-3 bg-amber-950/10 backdrop-blur-md px-6 py-3 rounded-full border border-amber-900/20 hover:bg-amber-900/20 transition-all pointer-cursor">
+                <span class="text-amber-900 font-bold tracking-wider">Dream Jar</span>
+                <i class="fas fa-arrow-right text-amber-900 group-hover:translate-x-1 transition-transform"></i>
+            </a>
+        </div>
+    </main>
+
+    <!-- Global Scripts -->
+    <script src="global.js?v=2"></script>
+    <script>
+        const memories = [
+            {
+                id: "chat",
+                date: "June 2024",
+                title: "The First Chat",
+                desc: "A simple 'Hello' that changed my entire landscape. Talking to you was like finding the final star in my sky.",
+                angle: 0, // Top / North
+                posX: 50, posY: 18,
+                icon: "fa-comments",
+                color: "#ff6b9e",
+                visual: `
+                  <div class="parallax-layer absolute inset-0 flex items-center justify-center" data-depth="0.2">
+                      <i class="fas fa-comments text-7xl text-pink-400/30"></i>
+                  </div>
+                  <div class="parallax-layer absolute inset-0 flex items-center justify-center mt-8" data-depth="0.5">
+                      <span class="px-3 py-1 rounded-full bg-pink-100 border border-pink-300 text-xs text-pink-600 font-bold rotate-[-6deg]">"Hey! how are you?"</span>
+                  </div>
+                `
+            },
+            {
+                id: "laugh",
+                date: "July 2024",
+                title: "The First Laugh",
+                desc: "Your laughter felt like a symphony. In that moment, I knew making you laugh would be my favorite lifelong pursuit.",
+                angle: 90, // Right / East
+                posX: 82, posY: 50,
+                icon: "fa-laugh-beam",
+                color: "#b388ff",
+                visual: `
+                  <div class="parallax-layer absolute inset-0 flex items-center justify-center animate-spin" style="animation-duration: 25s;" data-depth="0.25">
+                      <i class="fas fa-music text-8xl text-purple-400/20"></i>
+                  </div>
+                  <div class="parallax-layer absolute inset-0 flex items-center justify-center" data-depth="0.6">
+                      <i class="fas fa-laugh-beam text-6xl text-purple-500 drop-shadow-lg"></i>
+                  </div>
+                `
+            },
+            {
+                id: "memory",
+                date: "August 2024",
+                title: "First Sweet Memory",
+                desc: "A quiet summer evening where the world went completely silent. All that mattered was the glow in your eyes.",
+                angle: 180, // Bottom / South
+                posX: 50, posY: 82,
+                icon: "fa-star",
+                color: "#ffd700",
+                visual: `
+                  <div class="parallax-layer absolute inset-0 flex items-center justify-center" data-depth="0.2">
+                      <i class="fas fa-moon text-7xl text-yellow-500/20"></i>
+                  </div>
+                  <div class="parallax-layer absolute inset-0 flex items-center justify-center" data-depth="0.5">
+                      <i class="fas fa-star text-4xl text-yellow-500 animate-pulse"></i>
+                  </div>
+                `
+            },
+            {
+                id: "sky",
+                date: "September 2024",
+                title: "Under Midnight Skies",
+                desc: "Under the stars, speaking of hopes and wishes. A silent promise that our infinity begins right here.",
+                angle: 270, // Left / West
+                posX: 18, posY: 50,
+                icon: "fa-moon",
+                color: "#38bdf8",
+                visual: `
+                  <div class="parallax-layer absolute inset-0 flex items-center justify-center" data-depth="0.3">
+                      <i class="fas fa-cloud text-8xl text-sky-400/20"></i>
+                  </div>
+                  <div class="parallax-layer absolute inset-0 flex items-center justify-center" data-depth="0.7">
+                      <i class="fas fa-meteor text-5xl text-sky-500 transform -rotate-45"></i>
+                  </div>
+                `
+            },
+            {
+                id: "bond",
+                date: "Every Single Day",
+                title: "Our Unbreakable Bond",
+                desc: "From late night chats to cozy shared dreams, you hold my heart closer with every passing sunrise.",
+                angle: 315, // Diagonal NW
+                posX: 25, posY: 25,
+                icon: "fa-infinity",
+                color: "#f43f5e",
+                visual: `
+                  <div class="parallax-layer absolute inset-0 flex items-center justify-center" data-depth="0.2">
+                      <i class="fas fa-infinity text-8xl text-rose-500/10"></i>
+                  </div>
+                  <div class="parallax-layer absolute inset-0 flex items-center justify-center" data-depth="0.5">
+                      <i class="fas fa-heart text-5xl text-rose-500 animate-pulse"></i>
+                  </div>
+                `
+            }
+        ];
+
+        let activeMemory = null;
+        let isDragging = false;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initDustCanvas();
+            renderNodes();
+            drawConstellationLines();
+            initDraggableCompass();
+            
+            // Re-draw on resize
+            window.addEventListener('resize', () => {
+                drawConstellationLines();
+            });
+        });
+
+        // Floating dust background
+        function initDustCanvas() {
+            const canvas = document.getElementById('dust-canvas');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            class Particle {
+                constructor() {
+                    this.reset();
+                }
+                reset() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * canvas.height;
+                    this.size = Math.random() * 2 + 1;
+                    this.speedX = Math.random() * 0.4 - 0.2;
+                    this.speedY = -Math.random() * 0.4 - 0.1;
+                    this.alpha = Math.random() * 0.5 + 0.1;
+                }
+                update() {
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+                    if (this.y < 0 || this.x < 0 || this.x > canvas.width) {
+                        this.reset();
+                    }
+                }
+                draw() {
+                    ctx.save();
+                    ctx.globalAlpha = this.alpha;
+                    ctx.fillStyle = '#b8860b';
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            for(let i=0; i<40; i++) {
+                particles.push(new Particle());
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    p.update();
+                    p.draw();
+                });
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        // Render Memory Nodes
+        function renderNodes() {
+            const container = document.getElementById('nodes-container');
+            container.innerHTML = '';
+
+            memories.forEach(m => {
+                const node = document.createElement('div');
+                node.id = `node-${m.id}`;
+                node.className = 'absolute w-14 h-14 rounded-full flex items-center justify-center map-node cursor-pointer z-10';
+                node.style.left = `${m.posX}%`;
+                node.style.top = `${m.posY}%`;
+                node.style.transform = 'translate(-50%, -50%)';
+                node.style.setProperty('--glow-color', `${m.color}80`);
+                node.style.setProperty('--border-color', m.color);
+                node.style.setProperty('--bg-hover', `${m.color}15`);
+
+                node.innerHTML = `
+                    <i class="fas ${m.icon} text-lg" style="color: ${m.color}"></i>
+                    <span class="absolute top-16 bg-amber-900/80 text-white text-[10px] cinzel px-2.5 py-1 rounded font-bold whitespace-nowrap opacity-0 transition-opacity duration-300 pointer-events-none group-hover:opacity-100">${m.date}</span>
+                `;
+
+                // Add simple hover classes
+                node.classList.add('group');
+
+                node.addEventListener('click', () => {
+                    selectNode(m);
+                });
+
+                container.appendChild(node);
+            });
+        }
+
+        // Draw Dotted Constellation Lines between nodes
+        function drawConstellationLines() {
+            const path = document.getElementById('constellation-path');
+            const svg = document.getElementById('connector-svg');
+            const svgRect = svg.getBoundingClientRect();
+            
+            let d = "";
+            memories.forEach((m, idx) => {
+                const x = (m.posX / 100) * svgRect.width;
+                const y = (m.posY / 100) * svgRect.height;
+                if (idx === 0) {
+                    d += `M ${x} ${y}`;
+                } else {
+                    d += ` L ${x} ${y}`;
+                }
+            });
+            // Complete the loop to the first node
+            const x0 = (memories[0].posX / 100) * svgRect.width;
+            const y0 = (memories[0].posY / 100) * svgRect.height;
+            d += ` L ${x0} ${y0}`;
+
+            path.setAttribute('d', d);
+        }
+
+        // Dragging & Clicking Navigation Logic
+        function selectNode(m) {
+            activeMemory = m;
+
+            // Highlight node
+            document.querySelectorAll('.map-node').forEach(node => node.classList.remove('active'));
+            const nodeEl = document.getElementById(`node-${m.id}`);
+            if (nodeEl) nodeEl.classList.add('active');
+
+            // Spin needle to pointing angle
+            const needle = document.getElementById('compass-needle');
+            gsap.to(needle, {
+                rotation: m.angle,
+                duration: 1.2,
+                ease: "back.out(1.5)",
+                onComplete: () => {
+                    triggerWatchOpen(m);
+                }
+            });
+
+            // Animate trace line
+            const activePath = document.getElementById('active-path');
+            const svg = document.getElementById('connector-svg');
+            const svgRect = svg.getBoundingClientRect();
+            
+            // Draw line from compass (center of viewport basically, but let's approximate or just draw connector to node)
+            const nodeX = (m.posX / 100) * svgRect.width;
+            const nodeY = (m.posY / 100) * svgRect.height;
+            
+            // Let's assume lines draw from the map center
+            const mapCenterX = svgRect.width / 2;
+            const mapCenterY = svgRect.height / 2;
+
+            activePath.setAttribute('d', `M ${mapCenterX} ${mapCenterY} L ${nodeX} ${nodeY}`);
+            activePath.style.stroke = m.color;
+            activePath.style.strokeDasharray = '500';
+            activePath.style.strokeDashoffset = '500';
+            activePath.classList.remove('opacity-0');
+
+            gsap.fromTo(activePath, 
+                { strokeDashoffset: 500 },
+                { strokeDashoffset: 0, duration: 0.8, ease: "power2.out" }
+            );
+        }
+
+        // Draggable Needle calculation
+        function initDraggableCompass() {
+            const needle = document.getElementById('compass-needle');
+            const face = document.getElementById('compass-face');
+
+            let faceRect = face.getBoundingClientRect();
+            window.addEventListener('resize', () => {
+                faceRect = face.getBoundingClientRect();
+            });
+
+            // Calculate rotation angle based on cursor coordinates
+            function getAngle(clientX, clientY) {
+                const centerX = faceRect.left + faceRect.width / 2;
+                const centerY = faceRect.top + faceRect.height / 2;
+                const deltaX = clientX - centerX;
+                const deltaY = clientY - centerY;
+                // Radians to degrees
+                let angle = Math.atan2(deltaY, deltaX) * (180 / Math.PI);
+                // Adjusting so pointing angle offsets are aligned correctly
+                return angle + 90; 
+            }
+
+            face.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                needle.style.transition = 'none';
+                updateRotation(e.clientX, e.clientY);
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                updateRotation(e.clientX, e.clientY);
+            });
+
+            window.addEventListener('mouseup', (e) => {
+                if (!isDragging) return;
+                isDragging = false;
+                needle.style.transition = 'transform 0.3s ease-out';
+                
+                // Snap to nearest memory node
+                const currentRot = parseFloat(needle.style.transform.replace('rotate(', '').replace('deg)', '')) || 0;
+                // Normalize rotation between 0 and 360
+                let normalizedRot = (currentRot % 360 + 360) % 360;
+
+                let nearest = memories[0];
+                let minDiff = 360;
+                
+                memories.forEach(m => {
+                    let diff = Math.abs(m.angle - normalizedRot);
+                    if (diff > 180) diff = 360 - diff;
+                    if (diff < minDiff) {
+                        minDiff = diff;
+                        nearest = m;
+                    }
+                });
+
+                // Select the nearest node
+                if (minDiff < 45) {
+                    selectNode(nearest);
+                } else {
+                    // spin back to first or just idle
+                    gsap.to(needle, { rotation: normalizedRot, duration: 0.4 });
+                }
+            });
+
+            function updateRotation(clientX, clientY) {
+                let rot = getAngle(clientX, clientY);
+                needle.style.transform = `rotate(${rot}deg)`;
+            }
+
+            // Mobile Touch support
+            face.addEventListener('touchstart', (e) => {
+                isDragging = true;
+                needle.style.transition = 'none';
+                const touch = e.touches[0];
+                updateRotation(touch.clientX, touch.clientY);
+            });
+
+            window.addEventListener('touchmove', (e) => {
+                if (!isDragging) return;
+                const touch = e.touches[0];
+                updateRotation(touch.clientX, touch.clientY);
+            });
+
+            window.addEventListener('touchend', () => {
+                if (!isDragging) return;
+                isDragging = false;
+                needle.style.transition = 'transform 0.3s ease-out';
+                
+                const currentRot = parseFloat(needle.style.transform.replace('rotate(', '').replace('deg)', '')) || 0;
+                let normalizedRot = (currentRot % 360 + 360) % 360;
+
+                let nearest = memories[0];
+                let minDiff = 360;
+                
+                memories.forEach(m => {
+                    let diff = Math.abs(m.angle - normalizedRot);
+                    if (diff > 180) diff = 360 - diff;
+                    if (diff < minDiff) {
+                        minDiff = diff;
+                        nearest = m;
+                    }
+                });
+
+                if (minDiff < 45) {
+                    selectNode(nearest);
+                }
+            });
+        }
+
+        // Pocket Watch Popup & Parallax
+        function triggerWatchOpen(m) {
+            const modal = document.getElementById('watch-modal');
+            const watchCase = modal.querySelector('.watch-case');
+            
+            document.getElementById('watch-date').innerText = m.date;
+            document.getElementById('watch-title').innerText = m.title;
+            document.getElementById('watch-desc').innerText = `"${m.desc}"`;
+            document.getElementById('watch-visualizer').innerHTML = m.visual;
+
+            // Display modal
+            modal.classList.remove('hidden');
+            gsap.to(modal, { opacity: 1, duration: 0.5 });
+            
+            // Scale watch up
+            gsap.to(watchCase, { 
+                scale: 1, 
+                duration: 0.8, 
+                ease: "back.out(1.5)",
+                onComplete: () => {
+                    modal.classList.add('open');
+                    initWatchParallax();
+                }
+            });
+        }
+
+        function closeWatch() {
+            const modal = document.getElementById('watch-modal');
+            const watchCase = modal.querySelector('.watch-case');
+            
+            modal.classList.remove('open');
+            
+            gsap.to(watchCase, { 
+                scale: 0.5, 
+                duration: 0.6, 
+                ease: "back.in(1.2)" 
+            });
+            gsap.to(modal, { 
+                opacity: 0, 
+                duration: 0.6,
+                delay: 0.2,
+                onComplete: () => {
+                    modal.classList.add('hidden');
+                    // reset line trace indicator
+                    const activePath = document.getElementById('active-path');
+                    activePath.classList.add('opacity-0');
+                } 
+            });
+        }
+
+        // Parallax script inside watch screen
+        function initWatchParallax() {
+            const container = document.getElementById('watch-visualizer');
+            if (!container) return;
+
+            container.addEventListener('mousemove', (e) => {
+                const rect = container.getBoundingClientRect();
+                const mouseX = e.clientX - rect.left - rect.width/2;
+                const mouseY = e.clientY - rect.top - rect.height/2;
+
+                container.querySelectorAll('.parallax-layer').forEach(layer => {
+                    const depth = parseFloat(layer.getAttribute('data-depth')) || 0.3;
+                    const moveX = mouseX * depth;
+                    const moveY = mouseY * depth;
+                    gsap.to(layer, { x: moveX, y: moveY, duration: 0.2 });
+                });
+            });
+
+            container.addEventListener('mouseleave', () => {
+                container.querySelectorAll('.parallax-layer').forEach(layer => {
+                    gsap.to(layer, { x: 0, y: 0, duration: 0.5 });
+                });
+            });
+        }
+    </script>
+</body>
+</html>
