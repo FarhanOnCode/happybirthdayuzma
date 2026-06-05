@@ -53,8 +53,7 @@ html_template = """<!DOCTYPE html>
 pages = [
     ('index.html', 'Welcome To My Universe, Uzma', '<!-- Preloader & Page 1 Hero will be here -->', 'page2.html', 'Open Your Gift', '', ''),
     ('page2.html', 'A Gift For You', '<!-- Giant 3D Gift Box -->', 'page3.html', 'Why I Love You', '', ''),
-    ('page3.html', '100 Reasons', '<!-- 100 Cards -->', 'page4.html', 'Our Memories', '', ''),
-    ('page4.html', 'Memory Timeline', '<!-- Timeline -->', 'page5.html', 'Love Museum', '', ''),
+    ('page3.html', '100 Reasons', '<!-- 100 Cards -->', 'page5.html', 'Dream Jar', '', ''),
     ('page5.html', 'Love Museum', '<!-- 3D Museum -->', 'page6.html', 'Movie Theater', '', ''),
     ('page6.html', 'Starring Us', '<!-- Cinema Room -->', 'page7.html', 'Our Songs', '', ''),
     ('page7.html', 'Song Dedication', '<!-- Vinyl Records -->', 'page8.html', 'Love Quiz', '', ''),

@@ -68,7 +68,7 @@
         .letter-paper {
             color: #2b1c11; /* Dark brownish sepia ink */
             font-family: 'Alex Brush', cursive;
-            font-size: 2.1rem;
+            font-size: 1.6rem;
             line-height: 1.4;
             text-shadow: 0.5px 0.5px 1px rgba(139, 90, 43, 0.1);
         }
@@ -94,13 +94,13 @@
         }
     </style>
 </head>
-<body class="overflow-hidden">
+<body class="overflow-y-auto overflow-x-hidden">
     <!-- Magic Cursor -->
     <div id="magic-cursor" class="magic-cursor"></div>
     <div id="magic-cursor-follower" class="magic-cursor-follower"></div>
     <div id="transition-overlay" class="fixed inset-0 bg-[#fff5f7] z-[9999] pointer-events-none opacity-0"></div>
 
-    <main id="content" class="relative w-screen h-screen flex flex-col items-center justify-center">
+    <main id="content" class="relative w-full min-h-screen flex flex-col items-center justify-center py-12">
         <!-- Background light -->
         <div class="absolute inset-0 z-0" style="background: radial-gradient(circle, rgba(255,141,161,0.15) 0%, rgba(255,245,247,1) 80%);"></div>
 
